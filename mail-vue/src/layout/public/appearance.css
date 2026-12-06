@@ -1,0 +1,90 @@
+/*
+  Cloud Mail appearance tokens.
+
+  Single home for user-adjustable appearance. Loaded globally from main.js, so every
+  surface (public pages, mail app, popovers, dialogs) can read the same variables.
+
+  How it fits with the existing theme system
+  - Light/dark is unchanged: <html class="dark"> (uiStore.dark). This file only adds
+    palette values for glass under :root / .dark; it does not touch style.css tokens.
+  - The adjustable inputs below are written as inline custom properties on <html> by
+    appearance.js (and by the tiny script in index.html before first paint). The values
+    here are the Default preset and only apply when nothing is stored.
+  - Keep the Default numbers in sync with PRESETS.default in appearance.js.
+
+  Adding another appearance property later: add a new numbered section here, a field in
+  the appearance store, and an entry in appearance.js (RANGES / apply).
+*/
+
+/* ---------- 1. Glass ---------- */
+:root {
+  /* user-adjustable inputs */
+  --glass-blur: 20px;      /* 0 - 40px */
+  --glass-opacity: 0.75;   /* 0.3 - 1 */
+  --glass-tint: 0.1;       /* 0 - 1, how much accent colour is mixed into the glass */
+  --glass-border: 0.1;     /* 0 - 0.4, border alpha */
+  --glass-shadow: 1;       /* 0 - 3, shadow strength */
+
+  /* internal constants */
+  --glass-saturate: 1.4;
+
+  /* theme palette (light) */
+  --glass-base-rgb: 255 255 255;
+  --glass-tint-rgb: 108 92 231;
+  --glass-edge-rgb: 27 26 58;
+  --glass-shadow-rgb: 27 26 58;
+
+  /* derived tokens: this is what components consume */
+  --glass-solid: rgb(var(--glass-base-rgb));
+  --glass-bg: rgb(var(--glass-base-rgb) / var(--glass-opacity));
+  --glass-border-color: rgb(var(--glass-edge-rgb) / var(--glass-border));
+  --glass-shadow-effect: 0 calc(var(--glass-shadow) * 3px) calc(var(--glass-shadow) * 10px) rgb(var(--glass-shadow-rgb) / calc(var(--glass-shadow) * 0.05));
+  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+/* theme palette (dark) */
+.dark {
+  --glass-base-rgb: 24 24 31;
+  --glass-tint-rgb: 169 156 240;
+  --glass-edge-rgb: 237 235 245;
+  --glass-shadow-rgb: 0 0 0;
+}
+
+/* mix the accent into the glass colour where the browser supports color-mix() */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --glass-bg: color-mix(
+      in srgb,
+      color-mix(in srgb, rgb(var(--glass-tint-rgb)) calc(var(--glass-tint) * 35%), rgb(var(--glass-base-rgb))) calc(var(--glass-opacity) * 100%),
+      transparent
+    );
+  }
+}
+
+/*
+  Reduce Transparency: every glass surface becomes solid and drops its backdrop filter.
+  !important is needed because appearance.js writes the user's values as inline styles on
+  <html>; the user's custom values are kept and come back when the option is switched off.
+*/
+:root[data-reduce-transparency="true"] {
+  --glass-blur: 0px !important;
+  --glass-opacity: 1 !important;
+  --glass-tint: 0 !important;
+  --glass-saturate: 1 !important;
+  --glass-backdrop: none !important;
+}
+
+/* Opt-in utility for glass surfaces (navigation, floating controls, popovers, dialogs) */
+.glass-surface {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border-color);
+  box-shadow: var(--glass-shadow-effect);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface {
+    background: var(--glass-solid);
+  }
+}

@@ -29,7 +29,7 @@ import PublicFooter from '@/layout/public/footer.vue'
   --pub-accent-text: #FFFFFF;
   --pub-accent-soft: #E7E2FF;
   --pub-border: rgba(27, 26, 58, 0.09);
-  --pub-glass: rgba(255, 255, 255, 0.72);
+  --pub-glass: var(--glass-bg);
   --pub-glow: rgba(124, 108, 240, 0.16);
   --pub-shadow: 0 1px 2px rgba(27, 26, 58, 0.04), 0 8px 24px rgba(27, 26, 58, 0.07);
   --pub-shadow-lg: 0 2px 4px rgba(27, 26, 58, 0.04), 0 24px 48px rgba(27, 26, 58, 0.12);
@@ -56,7 +56,6 @@ import PublicFooter from '@/layout/public/footer.vue'
   --pub-accent-text: #14122E;
   --pub-accent-soft: rgba(184, 169, 255, 0.14);
   --pub-border: rgba(184, 169, 255, 0.14);
-  --pub-glass: rgba(19, 25, 54, 0.68);
   --pub-glow: rgba(184, 169, 255, 0.12);
   --pub-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
   --pub-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 48px rgba(0, 0, 0, 0.5);

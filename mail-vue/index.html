@@ -21,6 +21,31 @@
     const isMobile =  !window.matchMedia("(pointer: fine) and (hover: hover)").matches;
     metaTag.setAttribute('content', isDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#FFFFFF' : '#F1F1F1'));
   </script>
+  <script>
+    // Appearance preferences (glass tokens, reduce transparency) applied before first paint.
+    // Mirrors applyAppearance() in src/layout/public/appearance.js; only touches style/data-* attributes.
+    (function () {
+      try {
+        var el = document.documentElement;
+        var saved = JSON.parse(localStorage.getItem('appearance') || 'null');
+        var glass = saved && saved.glass;
+        var map = {blur: ['--glass-blur', 'px', 0, 40], opacity: ['--glass-opacity', '', 0.3, 1], tint: ['--glass-tint', '', 0, 1], border: ['--glass-border', '', 0, 0.4], shadow: ['--glass-shadow', '', 0, 3]};
+        if (glass && typeof glass === 'object') {
+          var values = {};
+          Object.keys(map).forEach(function (k) {
+            var n = Number(glass[k]);
+            if (typeof glass[k] === 'number' && isFinite(n)) values[k] = Math.min(map[k][3], Math.max(map[k][2], n));
+          });
+          if (values.blur !== undefined && values.blur <= 2 && values.opacity !== undefined) values.opacity = Math.max(values.opacity, 0.92);
+          Object.keys(values).forEach(function (k) { el.style.setProperty(map[k][0], values[k] + map[k][1]); });
+        }
+        var reduce = saved && typeof saved.reduceTransparency === 'boolean'
+          ? saved.reduceTransparency
+          : !!(window.matchMedia && window.matchMedia('(prefers-reduced-transparency: reduce)').matches);
+        if (reduce) el.setAttribute('data-reduce-transparency', 'true');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <style>
   html {

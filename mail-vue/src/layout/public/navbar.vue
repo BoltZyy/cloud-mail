@@ -100,17 +100,17 @@ function onBrand() {
   width: min(960px, 100%);
   height: 60px;
   padding: 0 8px 0 18px;
-  border: 1px solid var(--pub-border);
+  border: 1px solid var(--glass-border-color);
   border-radius: 999px;
-  background: var(--pub-glass);
-  box-shadow: var(--pub-shadow);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow-effect);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .pub-nav {
-    background: var(--pub-surface);
+    background: var(--glass-solid);
   }
 }
 
@@ -182,12 +182,12 @@ function onBrand() {
   display: flex;
   flex-direction: column;
   padding: 8px;
-  border: 1px solid var(--pub-border);
+  border: 1px solid var(--glass-border-color);
   border-radius: 24px;
-  background: var(--pub-glass);
-  box-shadow: var(--pub-shadow-lg);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow-effect);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
 }
 
 .pub-mobile-menu a {
