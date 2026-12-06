@@ -57,3 +57,13 @@ new_sqlite_classes = ["MailHub"]
 
 [build]
 command = "pnpm --prefix ../mail-vue install && pnpm --prefix ../mail-vue run build"
+
+[previews]
+[[previews.d1_databases]]
+binding = "db"
+database_name = "mail-staging"
+database_id = "f04f094e-9016-4fb5-a257-1a7182655acf"
+
+[[previews.kv_namespaces]]
+binding = "kv"
+id = "164c4bcadbd743c8a432fd4bd41d4aa4"
