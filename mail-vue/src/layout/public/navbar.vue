@@ -1,7 +1,8 @@
 <template>
+  <!-- Desktop: floating top bar. Mobile: compact top bar (logo, theme, CTA); navigation moves to the bottom dock. -->
   <header class="pub-nav-wrap">
     <nav class="pub-nav" aria-label="Main">
-      <router-link to="/" class="pub-brand" @click="onBrand">
+      <router-link to="/" class="pub-brand" @click="goHome">
         <span class="pub-brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
                stroke-linecap="round" stroke-linejoin="round">
@@ -12,15 +13,11 @@
         <span class="pub-brand-name">Cloud Mail</span>
       </router-link>
 
-      <ul class="pub-nav-links">
-        <li v-for="link in navLinks" :key="link.id">
-          <a :href="'#' + link.id" @click.prevent="go(link.id)">{{ link.label }}</a>
-        </li>
-      </ul>
+      <NavTabs class="pub-nav-tabs" variant="top" :items="navItems" :model-value="active" @select="go"/>
 
       <div class="pub-nav-actions">
-        <button type="button" class="pub-icon-btn" :aria-label="uiStore.dark ? 'Switch to light mode' : 'Switch to dark mode'"
-                @click="toggleTheme">
+        <button type="button" class="pub-icon-btn"
+                :aria-label="uiStore.dark ? 'Switch to light mode' : 'Switch to dark mode'" @click="toggleTheme">
           <svg v-if="uiStore.dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
@@ -33,50 +30,87 @@
         </button>
 
         <router-link class="pub-pill pub-pill-primary pub-nav-cta" :to="hasToken ? '/inbox' : '/login'">
-          {{ hasToken ? 'Open inbox' : 'Sign in' }}
+          Open Mail
         </router-link>
-
-        <button type="button" class="pub-icon-btn pub-menu-btn" :aria-expanded="open" aria-controls="pub-mobile-menu"
-                aria-label="Menu" @click="open = !open">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" aria-hidden="true">
-            <path v-if="!open" d="M4 7h16M4 12h16M4 17h16"/>
-            <path v-else d="m6 6 12 12M18 6 6 18"/>
-          </svg>
-        </button>
-      </div>
-
-      <div v-show="open" id="pub-mobile-menu" class="pub-mobile-menu">
-        <a v-for="link in navLinks" :key="link.id" :href="'#' + link.id" @click.prevent="go(link.id)">
-          {{ link.label }}
-        </a>
       </div>
     </nav>
   </header>
+
+  <!-- Mobile only: floating bottom navigation. Hidden while a text field is focused / the keyboard is open. -->
+  <nav class="pub-dock" :class="{'is-hidden': dockHidden}" aria-label="Sections">
+    <div class="pub-dock-bar">
+      <NavTabs variant="bottom" :items="navItems" :model-value="active" @select="go"/>
+    </div>
+  </nav>
 </template>
 
 <script setup>
-import {ref} from 'vue'
-import {navLinks} from '@/layout/public/nav-links.js'
+import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
+import NavTabs from '@/layout/public/nav-tabs.vue'
+import {navItems, sectionIds} from '@/layout/public/nav-items.js'
+import {isKeyboardOpen, isTextField} from '@/layout/public/nav-logic.js'
 import {scrollToSection, scrollToTop} from '@/layout/public/scroll.js'
+import {useActiveSection} from '@/layout/public/use-active-section.js'
 import {useTheme} from '@/layout/public/use-theme.js'
 import {useHasToken} from '@/layout/public/use-has-token.js'
 
 const {uiStore, toggleTheme} = useTheme()
 const hasToken = useHasToken()
-const open = ref(false)
+const {active, select} = useActiveSection(sectionIds, 'home')
 
 function go(id) {
-  open.value = false
-  scrollToSection(id)
+  select(id)
+  if (id === 'home') scrollToTop()
+  else scrollToSection(id)
 }
 
-function onBrand() {
-  open.value = false
+function goHome() {
+  select('home')
   scrollToTop()
 }
+
+// Keep the dock out of the way of forms and the Android keyboard.
+const fieldFocused = ref(false)
+const viewportShrunk = ref(false)
+const dockHidden = computed(() => fieldFocused.value || viewportShrunk.value)
+let focusTimer = 0
+
+function onFocusIn(e) {
+  clearTimeout(focusTimer)
+  fieldFocused.value = isTextField(e.target)
+}
+
+function onFocusOut() {
+  clearTimeout(focusTimer)
+  focusTimer = setTimeout(() => {
+    fieldFocused.value = isTextField(document.activeElement)
+  }, 80)
+}
+
+function onViewport() {
+  const vv = window.visualViewport
+  if (!vv) return
+  viewportShrunk.value = isKeyboardOpen({innerHeight: window.innerHeight, viewportHeight: vv.height, scale: vv.scale})
+}
+
+onMounted(() => {
+  document.addEventListener('focusin', onFocusIn)
+  document.addEventListener('focusout', onFocusOut)
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewport)
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(focusTimer)
+  document.removeEventListener('focusin', onFocusIn)
+  document.removeEventListener('focusout', onFocusOut)
+  if (window.visualViewport) window.visualViewport.removeEventListener('resize', onViewport)
+})
 </script>
 
+<!--
+  Glass look comes only from the shared --glass-* tokens (layout/public/appearance.css):
+  background, border, shadow and backdrop filter. Reduce Transparency is handled by the tokens.
+-->
 <style scoped>
 .pub-nav-wrap {
   position: fixed;
@@ -91,17 +125,16 @@ function onBrand() {
 }
 
 .pub-nav {
-  position: relative;
   pointer-events: auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   width: min(960px, 100%);
-  height: 60px;
-  padding: 0 8px 0 18px;
+  height: 56px;
+  padding: 0 8px 0 16px;
   border: 1px solid var(--glass-border-color);
-  border-radius: 999px;
+  border-radius: 22px;
   background: var(--glass-bg);
   box-shadow: var(--glass-shadow-effect);
   -webkit-backdrop-filter: var(--glass-backdrop);
@@ -109,12 +142,14 @@ function onBrand() {
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .pub-nav {
+  .pub-nav,
+  .pub-dock-bar {
     background: var(--glass-solid);
   }
 }
 
 .pub-brand {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -128,98 +163,68 @@ function onBrand() {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--pub-accent);
   color: var(--pub-accent-text);
 }
 
-.pub-nav-links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pub-nav-links a {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--pub-muted);
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.pub-nav-links a:hover {
-  background: var(--pub-accent-soft);
-  color: var(--pub-text);
-}
-
 .pub-nav-actions {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
 .pub-nav-cta {
-  height: 44px;
+  height: 40px;
   padding: 0 18px;
+  font-size: 14px;
 }
 
-.pub-menu-btn {
+/* ---------- bottom dock (mobile) ---------- */
+.pub-dock {
   display: none;
 }
 
-.pub-mobile-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 8px;
-  border: 1px solid var(--glass-border-color);
-  border-radius: 24px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-effect);
-  -webkit-backdrop-filter: var(--glass-backdrop);
-  backdrop-filter: var(--glass-backdrop);
-}
-
-.pub-mobile-menu a {
-  display: flex;
-  align-items: center;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 16px;
-  font-weight: 500;
-}
-
-.pub-mobile-menu a:hover {
-  background: var(--pub-accent-soft);
-}
-
-@media (min-width: 721px) {
-  .pub-mobile-menu {
-    display: none !important;
+@media (max-width: 820px) {
+  .pub-nav {
+    display: flex;
+    justify-content: space-between;
+    padding-left: 14px;
   }
-}
 
-@media (max-width: 720px) {
-  .pub-nav-links {
+  .pub-nav-tabs {
     display: none;
   }
 
-  .pub-menu-btn {
-    display: inline-flex;
+  .pub-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    padding: 0 12px;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.2s ease;
   }
 
-  .pub-nav {
-    padding-left: 14px;
+  .pub-dock.is-hidden {
+    transform: translateY(calc(100% + 24px));
+    opacity: 0;
+  }
+
+  .pub-dock-bar {
+    pointer-events: auto;
+    width: min(420px, 100%);
+    padding: 6px;
+    border: 1px solid var(--glass-border-color);
+    border-radius: 26px;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow-effect);
+    -webkit-backdrop-filter: var(--glass-backdrop);
+    backdrop-filter: var(--glass-backdrop);
   }
 }
 </style>

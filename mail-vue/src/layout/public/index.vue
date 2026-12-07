@@ -246,6 +246,13 @@ import PublicFooter from '@/layout/public/footer.vue'
   }
 }
 
+/* room for the floating bottom navigation so it never covers the footer or the last section */
+@media (max-width: 820px) {
+  .pub {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pub *, .pub *::before, .pub *::after {
     animation: none !important;
