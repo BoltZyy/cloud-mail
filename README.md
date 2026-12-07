@@ -111,7 +111,7 @@
 cloud-mail
 ├── mail-worker                    # worker后端项目
 │   ├── src
-│   │   ├── api                    # api接口层
+│   │   ├── aupi                    # api接口层
 │   │   ├── const                  # 项目常量
 │   │   ├── dao                    # 数据访问层
 │   │   ├── email                  # 邮件处理接收
