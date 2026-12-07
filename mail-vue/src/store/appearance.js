@@ -1,7 +1,9 @@
 import {defineStore} from 'pinia'
 import {
     PRESETS,
+    STATE_VERSION,
     applyAppearance,
+    migrateState,
     normalizeGlass,
     prefersReducedTransparency,
 } from '@/layout/public/appearance.js'
@@ -10,6 +12,8 @@ import {
 // The index.html script reads the same key before first paint.
 export const useAppearanceStore = defineStore('appearance', {
     state: () => ({
+        // 0 = not migrated yet; sanitize() brings restored/old state to STATE_VERSION
+        version: 0,
         glass: {preset: 'default', ...PRESETS.default},
         reduceTransparency: prefersReducedTransparency(),
     }),
@@ -25,13 +29,16 @@ export const useAppearanceStore = defineStore('appearance', {
             this.reduceTransparency = !!value
         },
         reset() {
+            this.version = STATE_VERSION
             this.glass = normalizeGlass({...PRESETS.default, preset: 'default'})
             this.reduceTransparency = prefersReducedTransparency()
         },
-        // Repairs anything odd that was restored from localStorage.
+        // Migrates old saved state and repairs anything odd that was restored from localStorage.
         sanitize() {
-            this.glass = normalizeGlass(this.glass)
-            this.reduceTransparency = !!this.reduceTransparency
+            const next = migrateState(this.$state)
+            this.version = next.version
+            this.glass = next.glass
+            this.reduceTransparency = next.reduceTransparency
         },
     },
     persist: true,

@@ -30,7 +30,8 @@
         var saved = JSON.parse(localStorage.getItem('appearance') || 'null');
         var glass = saved && saved.glass;
         var map = {blur: ['--glass-blur', 'px', 0, 40], opacity: ['--glass-opacity', '', 0.3, 1], tint: ['--glass-tint', '', 0, 1], border: ['--glass-border', '', 0, 0.4], shadow: ['--glass-shadow', '', 0, 3]};
-        if (glass && typeof glass === 'object') {
+        // numbers saved by an older version are re-resolved by the app after load; until then the CSS defaults apply
+        if (glass && typeof glass === 'object' && saved.version === 2) {
           var values = {};
           Object.keys(map).forEach(function (k) {
             var n = Number(glass[k]);

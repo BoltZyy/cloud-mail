@@ -89,7 +89,8 @@ onBeforeUnmount(() => observer && observer.disconnect())
   left: 0;
   height: 100%;
   width: 0;
-  background: var(--pub-accent-soft);
+  background: var(--glass-lens-bg);
+  box-shadow: var(--glass-lens-shadow);
   opacity: 0;
   pointer-events: none;
   will-change: transform;
@@ -120,7 +121,7 @@ onBeforeUnmount(() => observer && observer.disconnect())
 
 /* ----- top bar (desktop) ----- */
 .tabs--top .tabs-indicator {
-  border-radius: 14px;
+  border-radius: 999px;
 }
 
 .tabs--top .tabs-list {
@@ -130,13 +131,13 @@ onBeforeUnmount(() => observer && observer.disconnect())
 .tabs--top .tab {
   height: 40px;
   padding: 0 16px;
-  border-radius: 14px;
+  border-radius: 999px;
   font-size: 14px;
 }
 
 /* ----- bottom bar (mobile) ----- */
 .tabs--bottom .tabs-indicator {
-  border-radius: 18px;
+  border-radius: 999px;
 }
 
 .tabs--bottom li {
@@ -149,9 +150,13 @@ onBeforeUnmount(() => observer && observer.disconnect())
   justify-content: center;
   gap: 3px;
   height: 52px;
-  border-radius: 18px;
+  border-radius: 999px;
   font-size: 11px;
   line-height: 1.2;
+}
+
+.tabs--bottom .tab.is-active {
+  font-weight: 600;
 }
 
 .tabs--bottom .tab-icon {

@@ -49,7 +49,7 @@ import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
 import NavTabs from '@/layout/public/nav-tabs.vue'
 import {navItems, sectionIds} from '@/layout/public/nav-items.js'
 import {isKeyboardOpen, isTextField} from '@/layout/public/nav-logic.js'
-import {scrollToSection, scrollToTop} from '@/layout/public/scroll.js'
+import {getSectionTarget, scrollToY} from '@/layout/public/scroll.js'
 import {useActiveSection} from '@/layout/public/use-active-section.js'
 import {useTheme} from '@/layout/public/use-theme.js'
 import {useHasToken} from '@/layout/public/use-has-token.js'
@@ -58,15 +58,17 @@ const {uiStore, toggleTheme} = useTheme()
 const hasToken = useHasToken()
 const {active, select} = useActiveSection(sectionIds, 'home')
 
+// Tapping a tab pins it as active and scrolls to its exact (reachable) position, so a short section
+// near the bottom, like Community, stays selected even though it cannot reach the top of the screen.
 function go(id) {
+  const y = id === 'home' ? 0 : getSectionTarget(id)
+  if (y === null) return
   select(id)
-  if (id === 'home') scrollToTop()
-  else scrollToSection(id)
+  scrollToY(y)
 }
 
 function goHome() {
-  select('home')
-  scrollToTop()
+  go('home')
 }
 
 // Keep the dock out of the way of forms and the Android keyboard.
@@ -134,18 +136,11 @@ onBeforeUnmount(() => {
   height: 56px;
   padding: 0 8px 0 16px;
   border: 1px solid var(--glass-border-color);
-  border-radius: 22px;
-  background: var(--glass-bg);
+  border-radius: 999px;
+  background: var(--glass-fill);
   box-shadow: var(--glass-shadow-effect);
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .pub-nav,
-  .pub-dock-bar {
-    background: var(--glass-solid);
-  }
 }
 
 .pub-brand {
@@ -220,11 +215,19 @@ onBeforeUnmount(() => {
     width: min(420px, 100%);
     padding: 6px;
     border: 1px solid var(--glass-border-color);
-    border-radius: 26px;
-    background: var(--glass-bg);
+    border-radius: 999px;
+    background: var(--glass-fill);
     box-shadow: var(--glass-shadow-effect);
     -webkit-backdrop-filter: var(--glass-backdrop);
     backdrop-filter: var(--glass-backdrop);
+  }
+}
+
+/* no backdrop-filter support: fall back to a solid surface (kept last so it wins over the rules above) */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pub-nav,
+  .pub-dock-bar {
+    background: var(--glass-solid);
   }
 }
 </style>

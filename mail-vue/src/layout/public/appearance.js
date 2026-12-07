@@ -11,11 +11,16 @@ export const GLASS_RANGES = {
 
 // Keep PRESETS.default identical to the values in appearance.css (:root).
 export const PRESETS = {
-    default: {blur: 20, opacity: 0.75, tint: 0.1, border: 0.1, shadow: 1},
-    clear: {blur: 12, opacity: 0.55, tint: 0, border: 0.16, shadow: 0.5},
-    frosted: {blur: 28, opacity: 0.85, tint: 0.15, border: 0.08, shadow: 0.5},
+    default: {blur: 24, opacity: 0.62, tint: 0.08, border: 0.12, shadow: 1},
+    clear: {blur: 14, opacity: 0.5, tint: 0, border: 0.18, shadow: 0.8},
+    frosted: {blur: 32, opacity: 0.78, tint: 0.12, border: 0.1, shadow: 0.8},
     minimal: {blur: 0, opacity: 0.95, tint: 0, border: 0.06, shadow: 0},
 }
+
+// Bump when preset numbers are retuned. State saved with an older version has its named preset
+// re-resolved to the current numbers (a 'custom' preset keeps the user's own numbers).
+// The script in index.html checks the same number before applying stored glass values.
+export const STATE_VERSION = 2
 
 export const PRESET_NAMES = [...Object.keys(PRESETS), 'custom']
 
@@ -51,6 +56,25 @@ export function normalizeGlass(glass) {
     }
     out.preset = PRESET_NAMES.includes(input.preset) ? input.preset : 'default'
     return out
+}
+
+// Brings any stored appearance state up to the current version. Always returns a complete, valid state.
+export function migrateState(saved) {
+    const input = saved && typeof saved === 'object' ? saved : {}
+    const stored = input.glass && typeof input.glass === 'object' ? input.glass : {}
+    let glass
+    if (input.version === STATE_VERSION || !PRESETS[stored.preset]) {
+        glass = normalizeGlass(stored)
+    } else {
+        glass = normalizeGlass({...PRESETS[stored.preset], preset: stored.preset})
+    }
+    return {
+        version: STATE_VERSION,
+        glass,
+        reduceTransparency: typeof input.reduceTransparency === 'boolean'
+            ? input.reduceTransparency
+            : prefersReducedTransparency(),
+    }
 }
 
 export function prefersReducedTransparency() {

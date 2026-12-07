@@ -1,56 +1,81 @@
 import {onBeforeUnmount, onMounted, ref} from 'vue'
-import {pickActive} from '@/layout/public/nav-logic.js'
+import {createTracker} from '@/layout/public/nav-logic.js'
 
-// Tracks which homepage section is in view. After a click, select() sets the active item
-// immediately and ignores scroll updates for a moment so the indicator does not flicker
-// through the sections the page scrolls past.
+// Tracks which homepage section is in view (see createTracker in nav-logic.js for the click/pin rules).
 export function useActiveSection(sectionIds, fallback = 'home') {
     const active = ref(fallback)
     let frame = 0
-    let lockTimer = 0
-    let locked = false
 
-    function compute() {
-        frame = 0
-        if (locked) return
-        const line = window.innerHeight * 0.4
-        const tops = sectionIds.map(id => {
+    const tracker = createTracker({
+        ids: sectionIds,
+        fallback,
+        idleMs: 160,
+        capMs: 2000,
+        getY: () => window.scrollY,
+        // a section counts once its top passes this line (kept small so short, adjacent sections switch cleanly)
+        getLine: () => Math.min(window.innerHeight * 0.4, 160),
+        getTops: () => sectionIds.map(id => {
             const el = document.getElementById(id)
             return el ? el.getBoundingClientRect().top : null
-        })
-        const doc = document.documentElement
-        const scrollable = doc.scrollHeight > window.innerHeight + 10
-        const atBottom = scrollable && window.scrollY > 0 && window.innerHeight + window.scrollY >= doc.scrollHeight - 4
-        active.value = pickActive(sectionIds, tops, line, fallback, atBottom)
+        }),
+        atBottom: () => {
+            const doc = document.documentElement
+            const scrollable = doc.scrollHeight > window.innerHeight + 10
+            return scrollable && window.scrollY > 0 && window.innerHeight + window.scrollY >= doc.scrollHeight - 4
+        },
+        setActive: id => {
+            active.value = id
+        },
+        setTimer: (fn, ms) => setTimeout(fn, ms),
+        clearTimer: handle => clearTimeout(handle),
+    })
+
+    function onScroll() {
+        if (tracker.travelling) {
+            tracker.onScroll()
+            return
+        }
+        if (!frame) {
+            frame = requestAnimationFrame(() => {
+                frame = 0
+                tracker.onScroll()
+            })
+        }
     }
 
-    function schedule() {
-        if (!frame) frame = requestAnimationFrame(compute)
+    function onResize() {
+        if (!frame) {
+            frame = requestAnimationFrame(() => {
+                frame = 0
+                tracker.compute()
+            })
+        }
     }
 
-    function select(id) {
-        active.value = id
-        locked = true
-        clearTimeout(lockTimer)
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        lockTimer = setTimeout(() => {
-            locked = false
-            compute()
-        }, reduce ? 80 : 900)
+    function onKey(e) {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) tracker.onUserInput()
     }
+
+    const onInput = () => tracker.onUserInput()
 
     onMounted(() => {
-        window.addEventListener('scroll', schedule, {passive: true})
-        window.addEventListener('resize', schedule)
-        compute()
+        window.addEventListener('scroll', onScroll, {passive: true})
+        window.addEventListener('resize', onResize)
+        window.addEventListener('wheel', onInput, {passive: true})
+        window.addEventListener('touchstart', onInput, {passive: true})
+        window.addEventListener('keydown', onKey)
+        tracker.compute()
     })
 
     onBeforeUnmount(() => {
-        window.removeEventListener('scroll', schedule)
-        window.removeEventListener('resize', schedule)
+        window.removeEventListener('scroll', onScroll)
+        window.removeEventListener('resize', onResize)
+        window.removeEventListener('wheel', onInput)
+        window.removeEventListener('touchstart', onInput)
+        window.removeEventListener('keydown', onKey)
         cancelAnimationFrame(frame)
-        clearTimeout(lockTimer)
+        tracker.destroy()
     })
 
-    return {active, select}
+    return {active, select: id => tracker.select(id)}
 }

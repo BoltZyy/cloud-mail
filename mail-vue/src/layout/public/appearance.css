@@ -11,6 +11,8 @@
     appearance.js (and by the tiny script in index.html before first paint). The values
     here are the Default preset and only apply when nothing is stored.
   - Keep the Default numbers in sync with PRESETS.default in appearance.js.
+  - When preset numbers are retuned, bump STATE_VERSION in appearance.js so stored copies
+    of the old numbers are migrated.
 
   Adding another appearance property later: add a new numbered section here, a field in
   the appearance store, and an entry in appearance.js (RANGES / apply).
@@ -19,27 +21,51 @@
 /* ---------- 1. Glass ---------- */
 :root {
   /* user-adjustable inputs */
-  --glass-blur: 20px;      /* 0 - 40px */
-  --glass-opacity: 0.75;   /* 0.3 - 1 */
-  --glass-tint: 0.1;       /* 0 - 1, how much accent colour is mixed into the glass */
-  --glass-border: 0.1;     /* 0 - 0.4, border alpha */
+  --glass-blur: 24px;      /* 0 - 40px */
+  --glass-opacity: 0.62;   /* 0.3 - 1 */
+  --glass-tint: 0.08;      /* 0 - 1, how much accent colour is mixed into the glass */
+  --glass-border: 0.12;    /* 0 - 0.4, edge strength: hairline + inner highlight + sheen all scale with it */
   --glass-shadow: 1;       /* 0 - 3, shadow strength */
 
   /* internal constants */
-  --glass-saturate: 1.4;
+  --glass-saturate: 1.8;
 
   /* theme palette (light) */
   --glass-base-rgb: 255 255 255;
   --glass-tint-rgb: 108 92 231;
   --glass-edge-rgb: 27 26 58;
   --glass-shadow-rgb: 27 26 58;
+  --glass-highlight-rgb: 255 255 255;
+  --glass-shadow-alpha: 0.12;   /* strength of the drop shadow at --glass-shadow: 1 */
+  --glass-highlight-k: 4.5;     /* inner top highlight = border * k */
+  --glass-sheen-k: 1.5;         /* soft light along the top of the surface = border * k */
+  --glass-lens-alpha: 0.14;     /* fill of the active-tab capsule */
 
-  /* derived tokens: this is what components consume */
+  /* ---- derived tokens: this is what components consume ---- */
   --glass-solid: rgb(var(--glass-base-rgb));
   --glass-bg: rgb(var(--glass-base-rgb) / var(--glass-opacity));
+  --glass-sheen: linear-gradient(
+    180deg,
+    rgb(var(--glass-highlight-rgb) / calc(var(--glass-border) * var(--glass-sheen-k))) 0%,
+    rgb(var(--glass-highlight-rgb) / 0) 60%
+  );
+  --glass-fill: var(--glass-sheen), var(--glass-bg);
   --glass-border-color: rgb(var(--glass-edge-rgb) / var(--glass-border));
-  --glass-shadow-effect: 0 calc(var(--glass-shadow) * 3px) calc(var(--glass-shadow) * 10px) rgb(var(--glass-shadow-rgb) / calc(var(--glass-shadow) * 0.05));
+  /* two soft drop shadows (contact + ambient), then an inner top highlight and a faint inner bottom shade */
+  --glass-shadow-effect:
+    0 calc(var(--glass-shadow) * 1px) calc(var(--glass-shadow) * 3px) rgb(var(--glass-shadow-rgb) / calc(var(--glass-shadow) * var(--glass-shadow-alpha) * 0.5)),
+    0 calc(var(--glass-shadow) * 10px) calc(var(--glass-shadow) * 28px) rgb(var(--glass-shadow-rgb) / calc(var(--glass-shadow) * var(--glass-shadow-alpha))),
+    inset 0 1px 0 rgb(var(--glass-highlight-rgb) / calc(var(--glass-border) * var(--glass-highlight-k))),
+    inset 0 -1px 0 rgb(var(--glass-edge-rgb) / calc(var(--glass-border) * 0.5));
   --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+
+  /* active-tab capsule ("lens"): lighter than the bar, no backdrop filter of its own (cheap) */
+  --glass-lens-rgb: var(--glass-tint-rgb);
+  --glass-lens-bg: rgb(var(--glass-lens-rgb) / var(--glass-lens-alpha));
+  --glass-lens-shadow:
+    inset 0 0 0 1px rgb(var(--glass-lens-rgb) / calc(var(--glass-border) * 2)),
+    inset 0 1px 0 rgb(var(--glass-highlight-rgb) / calc(var(--glass-border) * var(--glass-highlight-k))),
+    0 calc(var(--glass-shadow) * 2px) calc(var(--glass-shadow) * 8px) rgb(var(--glass-lens-rgb) / calc(var(--glass-shadow) * 0.18));
 }
 
 /* theme palette (dark) */
@@ -48,6 +74,10 @@
   --glass-tint-rgb: 169 156 240;
   --glass-edge-rgb: 237 235 245;
   --glass-shadow-rgb: 0 0 0;
+  --glass-shadow-alpha: 0.5;
+  --glass-highlight-k: 1.6;
+  --glass-sheen-k: 0.9;
+  --glass-lens-alpha: 0.22;
 }
 
 /* mix the accent into the glass colour where the browser supports color-mix() */
@@ -62,7 +92,7 @@
 }
 
 /*
-  Reduce Transparency: every glass surface becomes solid and drops its backdrop filter.
+  Reduce Transparency: every glass surface becomes solid and drops its backdrop filter and sheen.
   !important is needed because appearance.js writes the user's values as inline styles on
   <html>; the user's custom values are kept and come back when the option is switched off.
 */
@@ -72,11 +102,12 @@
   --glass-tint: 0 !important;
   --glass-saturate: 1 !important;
   --glass-backdrop: none !important;
+  --glass-sheen: none !important;
 }
 
 /* Opt-in utility for glass surfaces (navigation, floating controls, popovers, dialogs) */
 .glass-surface {
-  background: var(--glass-bg);
+  background: var(--glass-fill);
   border: 1px solid var(--glass-border-color);
   box-shadow: var(--glass-shadow-effect);
   -webkit-backdrop-filter: var(--glass-backdrop);
