@@ -38,6 +38,7 @@
             if (typeof glass[k] === 'number' && isFinite(n)) values[k] = Math.min(map[k][3], Math.max(map[k][2], n));
           });
           if (values.blur !== undefined && values.blur <= 2 && values.opacity !== undefined) values.opacity = Math.max(values.opacity, 0.92);
+          if (values.blur !== undefined && values.blur <= 2) el.setAttribute('data-glass-filter', 'off');
           Object.keys(values).forEach(function (k) { el.style.setProperty(map[k][0], values[k] + map[k][1]); });
         }
         var reduce = saved && typeof saved.reduceTransparency === 'boolean'

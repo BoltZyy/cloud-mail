@@ -1,30 +1,48 @@
 <template>
-  <section id="community" class="pub-section" aria-labelledby="community-title">
-    <div class="pub-card community">
-      <span class="pub-badge">Soon</span>
+  <section id="community" class="community pub-section" aria-labelledby="community-title">
+    <div class="community-inner">
       <span class="pub-eyebrow">Community</span>
-      <h2 id="community-title" class="pub-h2">A small, friendly neighborhood.</h2>
-      <p class="pub-lead">Meet other people who like cozy corners of the internet. We're still building it.</p>
+      <div class="community-body">
+        <h2 id="community-title" class="pub-h2">A small, friendly neighborhood.</h2>
+        <p class="pub-lead">Meet other people who like cozy corners of the internet. We're still building it.</p>
+        <span class="pub-badge community-badge">Soon</span>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
 .community {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 36px;
+  padding-top: 40px;
+  padding-bottom: 56px;
 }
 
-.community .pub-eyebrow {
+.community-inner {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 32px;
+  border-top: 1px solid var(--pub-border);
+}
+
+.community-inner .pub-eyebrow {
+  margin: 0;
+}
+
+.community-badge {
   margin-top: 16px;
-  margin-bottom: 8px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 820px) {
   .community {
-    padding: 24px;
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
+
+  .community-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-top: 24px;
   }
 }
 </style>

@@ -202,12 +202,15 @@ onBeforeUnmount(() => {
     justify-content: center;
     padding: 0 12px;
     pointer-events: none;
-    transition: transform 0.25s ease, opacity 0.2s ease;
+    transition: transform 0.25s ease, visibility 0s;
   }
 
+  /* Slides fully off-screen, then drops out of rendering. No opacity here: a fading ancestor would turn
+     the dock into a backdrop root and force an offscreen group while the glass animates. */
   .pub-dock.is-hidden {
     transform: translateY(calc(100% + 24px));
-    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
   }
 
   .pub-dock-bar {

@@ -1,35 +1,42 @@
 <template>
   <section class="hero pub-section" aria-labelledby="hero-title">
     <div class="hero-copy pub-rise">
-      <span class="pub-eyebrow">Mail · Playground · Community</span>
-      <h1 id="hero-title" class="hero-title">Your little corner of the internet.</h1>
-      <p class="pub-lead">
-        A cozy place for your mail, a few small games, and a quiet community. Come in, stay as long as you like.
+      <p class="hero-id">
+        <span class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="4"/>
+            <path d="m4 8 8 6 8-6"/>
+          </svg>
+        </span>
+        Cloud Mail
       </p>
-      <div class="hero-actions">
-        <router-link class="pub-pill pub-pill-primary" :to="hasToken ? '/inbox' : '/login'">
-          {{ hasToken ? 'Open inbox' : 'Sign in' }}
-        </router-link>
-        <button type="button" class="pub-pill pub-pill-ghost" @click="scrollToSection('mail')">Take a look</button>
-      </div>
+      <h1 id="hero-title" class="hero-title">Mail, with room to play.</h1>
+      <p class="hero-tagline">Your little corner of the internet.</p>
+      <p class="hero-lead">
+        A personal inbox, a playground of small things, and a quiet community, all in one calm place.
+      </p>
+      <router-link class="pub-pill pub-pill-primary hero-cta" :to="hasToken ? '/inbox' : '/login'">
+        Open Mail
+      </router-link>
     </div>
 
-    <div class="hero-visual pub-rise" aria-hidden="true">
-      <div class="mock">
-        <div class="mock-bar"><i/><i/><i/></div>
-        <div v-for="n in 3" :key="n" class="mock-row">
-          <span class="mock-avatar"/>
-          <span class="mock-lines"><i/><i/></span>
-        </div>
-      </div>
-      <span class="chip chip-a">New mail</span>
-      <span class="chip chip-b">Secret Box</span>
+    <!-- small static visual, desktop only -->
+    <div class="hero-art" aria-hidden="true">
+      <span class="art-card art-back"/>
+      <span class="art-card art-mid"/>
+      <span class="art-card art-front">
+        <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.4"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="4"/>
+          <path d="m4 8 8 6 8-6"/>
+        </svg>
+      </span>
     </div>
   </section>
 </template>
 
 <script setup>
-import {scrollToSection} from '@/layout/public/scroll.js'
 import {useHasToken} from '@/layout/public/use-has-token.js'
 
 const hasToken = useHasToken()
@@ -38,134 +45,105 @@ const hasToken = useHasToken()
 <style scoped>
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1fr) 260px;
   align-items: center;
-  gap: 40px;
-  padding-top: calc(140px + env(safe-area-inset-top, 0px));
-  padding-bottom: 56px;
+  gap: 48px;
+  padding-top: calc(150px + env(safe-area-inset-top, 0px));
+  padding-bottom: 80px;
+}
+
+.hero-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hero-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--pub-accent);
+  color: var(--pub-accent-text);
 }
 
 .hero-title {
-  font-size: clamp(36px, 8vw, 60px);
-  line-height: 1.05;
-  font-weight: 800;
+  margin-top: 20px;
+  font-size: clamp(34px, 6.5vw, 56px);
+  line-height: 1.08;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+.hero-tagline {
+  margin-top: 14px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--pub-accent);
+}
+
+.hero-lead {
+  max-width: 500px;
+  margin-top: 12px;
+  font-size: 16px;
+  color: var(--pub-muted);
+}
+
+.hero-cta {
   margin-top: 28px;
 }
 
-.hero-visual {
+/* three stacked cards: static, no animation */
+.hero-art {
   position: relative;
-  padding: 24px 12px;
-  animation-delay: 0.12s;
+  width: 260px;
+  height: 220px;
 }
 
-.mock {
-  padding: 18px;
-  border: 1px solid var(--pub-border);
-  border-radius: 28px;
-  background: var(--pub-surface);
-  box-shadow: var(--pub-shadow-lg);
-  animation: float 7s ease-in-out infinite;
+.art-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180px;
+  height: 128px;
+  margin: -64px 0 0 -90px;
+  border-radius: 24px;
 }
 
-.mock-bar {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.mock-bar i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.art-back {
   background: var(--pub-accent-soft);
+  transform: translate(-14px, -14px) rotate(-9deg);
 }
 
-.mock-row {
+.art-mid {
+  background: var(--pub-surface-2);
+  transform: translate(10px, -4px) rotate(5deg);
+}
+
+.art-front {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 18px;
-}
-
-.mock-bar + .mock-row {
-  background: var(--pub-accent-soft);
-}
-
-.mock-avatar {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--pub-accent);
-  opacity: 0.85;
-}
-
-.mock-lines {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.mock-lines i {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--pub-surface-2);
-}
-
-.mock-lines i:last-child {
-  width: 60%;
-}
-
-.chip {
-  position: absolute;
-  padding: 8px 14px;
+  justify-content: center;
   border: 1px solid var(--pub-border);
-  border-radius: 999px;
-  background: var(--pub-glass);
+  background: var(--pub-surface);
   box-shadow: var(--pub-shadow);
-  font-size: 13px;
-  font-weight: 600;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  animation: float 6s ease-in-out infinite;
+  color: var(--pub-accent);
+  transform: translate(0, 10px);
 }
 
-.chip-a {
-  top: 0;
-  right: 0;
-  animation-delay: -2s;
-}
-
-.chip-b {
-  bottom: 0;
-  left: 0;
-  animation-delay: -4s;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@media (max-width: 860px) {
+@media (max-width: 820px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding-top: calc(112px + env(safe-area-inset-top, 0px));
-    padding-bottom: 24px;
+    padding-top: calc(120px + env(safe-area-inset-top, 0px));
+    padding-bottom: 32px;
+  }
+
+  .hero-art {
+    display: none;
   }
 }
 </style>

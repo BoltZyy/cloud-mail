@@ -93,7 +93,6 @@ onBeforeUnmount(() => observer && observer.disconnect())
   box-shadow: var(--glass-lens-shadow);
   opacity: 0;
   pointer-events: none;
-  will-change: transform;
 }
 
 .tabs.is-measured .tabs-indicator {

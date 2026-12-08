@@ -13,7 +13,7 @@ export const GLASS_RANGES = {
 export const PRESETS = {
     default: {blur: 24, opacity: 0.62, tint: 0.08, border: 0.12, shadow: 1},
     clear: {blur: 14, opacity: 0.5, tint: 0, border: 0.18, shadow: 0.8},
-    frosted: {blur: 32, opacity: 0.78, tint: 0.12, border: 0.1, shadow: 0.8},
+    frosted: {blur: 28, opacity: 0.78, tint: 0.12, border: 0.1, shadow: 0.8},
     minimal: {blur: 0, opacity: 0.95, tint: 0, border: 0.06, shadow: 0},
 }
 
@@ -90,6 +90,12 @@ export function applyAppearance(root, state) {
     for (const key of Object.keys(CSS_VARS)) {
         const [name, format] = CSS_VARS[key]
         root.style.setProperty(name, format(glass[key]))
+    }
+    // blur this small is invisible, so skip the backdrop filter altogether (see appearance.css)
+    if (glass.blur <= NO_BLUR_MAX) {
+        root.setAttribute('data-glass-filter', 'off')
+    } else {
+        root.removeAttribute('data-glass-filter')
     }
     if (state && state.reduceTransparency) {
         root.setAttribute('data-reduce-transparency', 'true')

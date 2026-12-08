@@ -20,20 +20,20 @@ import PublicFooter from '@/layout/public/footer.vue'
 -->
 <style>
 .pub {
-  --pub-bg: #F6F4FB;
+  /* light: warm white, soft grey, charcoal ink, muted lavender */
+  --pub-bg: #F7F6F2;
   --pub-surface: #FFFFFF;
-  --pub-surface-2: #EFEBFB;
-  --pub-text: #1B1A3A;
-  --pub-muted: #66658A;
-  --pub-accent: #6C5CE7;
+  --pub-surface-2: #EFEDE8;
+  --pub-text: #1E1D24;
+  --pub-muted: #66657A;
+  --pub-accent: #6454C8;
   --pub-accent-text: #FFFFFF;
-  --pub-accent-soft: #E7E2FF;
-  --pub-border: rgba(27, 26, 58, 0.09);
-  --pub-glass: var(--glass-bg);
-  --pub-glow: rgba(124, 108, 240, 0.16);
-  --pub-shadow: 0 1px 2px rgba(27, 26, 58, 0.04), 0 8px 24px rgba(27, 26, 58, 0.07);
-  --pub-shadow-lg: 0 2px 4px rgba(27, 26, 58, 0.04), 0 24px 48px rgba(27, 26, 58, 0.12);
-  --pub-radius: 24px;
+  --pub-accent-soft: #ECE9FA;
+  --pub-border: rgba(30, 29, 36, 0.1);
+  --pub-glow: rgba(100, 84, 200, 0.1);
+  --pub-shadow: 0 1px 2px rgba(30, 29, 36, 0.05), 0 6px 18px rgba(30, 29, 36, 0.06);
+  --pub-note-bg: #FFFDF8;
+  --pub-note-border: rgba(30, 29, 36, 0.12);
 
   position: relative;
   min-height: 100vh;
@@ -47,18 +47,20 @@ import PublicFooter from '@/layout/public/footer.vue'
 }
 
 .dark .pub {
-  --pub-bg: #0B0F24;
-  --pub-surface: #131936;
-  --pub-surface-2: #1B2250;
-  --pub-text: #EEEBFF;
-  --pub-muted: #9C9FC8;
-  --pub-accent: #B8A9FF;
+  /* dark: near-black, charcoal surfaces, soft white, restrained lavender */
+  --pub-bg: #0E0E12;
+  --pub-surface: #18181F;
+  --pub-surface-2: #22222B;
+  --pub-text: #EDEBF5;
+  --pub-muted: #A3A1B5;
+  --pub-accent: #A99CF0;
   --pub-accent-text: #14122E;
-  --pub-accent-soft: rgba(184, 169, 255, 0.14);
-  --pub-border: rgba(184, 169, 255, 0.14);
-  --pub-glow: rgba(184, 169, 255, 0.12);
-  --pub-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --pub-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 48px rgba(0, 0, 0, 0.5);
+  --pub-accent-soft: rgba(169, 156, 240, 0.14);
+  --pub-border: rgba(237, 235, 245, 0.1);
+  --pub-glow: rgba(169, 156, 240, 0.08);
+  --pub-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --pub-note-bg: #1C1B22;
+  --pub-note-border: rgba(237, 235, 245, 0.12);
 }
 
 /* One soft glow behind the top of the page. No other page-level gradients. */
@@ -66,7 +68,7 @@ import PublicFooter from '@/layout/public/footer.vue'
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 640px;
+  height: 560px;
   background: radial-gradient(60% 70% at 50% 0%, var(--pub-glow), transparent 72%);
   pointer-events: none;
 }
@@ -100,55 +102,39 @@ import PublicFooter from '@/layout/public/footer.vue'
 
 .pub-eyebrow {
   display: inline-block;
-  margin-bottom: 12px;
-  font-size: 13px;
+  margin-bottom: 10px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--pub-accent);
 }
 
 .pub-h2 {
-  font-size: clamp(26px, 5vw, 38px);
-  line-height: 1.15;
-  font-weight: 700;
+  font-size: clamp(24px, 4.5vw, 34px);
+  line-height: 1.2;
+  font-weight: 650;
   letter-spacing: -0.02em;
 }
 
 .pub-lead {
-  max-width: 560px;
+  max-width: 540px;
   margin-top: 12px;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--pub-muted);
-}
-
-.pub-card {
-  padding: 28px;
-  border: 1px solid var(--pub-border);
-  border-radius: var(--pub-radius);
-  background: var(--pub-surface);
-  box-shadow: var(--pub-shadow);
-}
-
-.pub-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 32px;
 }
 
 .pub-badge {
   display: inline-flex;
   align-items: center;
-  height: 26px;
-  padding: 0 12px;
-  border-radius: 999px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
   background: var(--pub-accent-soft);
   color: var(--pub-accent);
   font-size: 12px;
   font-weight: 600;
 }
 
+/* Primary call to action: the only pill-shaped button on the page */
 .pub-pill {
   -webkit-appearance: none;
   appearance: none;
@@ -158,7 +144,7 @@ import PublicFooter from '@/layout/public/footer.vue'
   justify-content: center;
   gap: 8px;
   height: 44px;
-  padding: 0 20px;
+  padding: 0 22px;
   border: 1px solid transparent;
   border-radius: 999px;
   font-size: 15px;
@@ -166,7 +152,7 @@ import PublicFooter from '@/layout/public/footer.vue'
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .pub-pill:hover {
@@ -180,19 +166,42 @@ import PublicFooter from '@/layout/public/footer.vue'
 .pub-pill-primary {
   background: var(--pub-accent);
   color: var(--pub-accent-text) !important;
-  box-shadow: 0 6px 16px -8px var(--pub-accent);
 }
 
-.pub-pill-ghost {
+/* Secondary buttons: controlled radius, not a pill */
+.pub-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--pub-border);
+  border-radius: 12px;
   background: var(--pub-surface);
   color: var(--pub-text);
-  border-color: var(--pub-border);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.pub-pill[disabled] {
+.pub-btn:hover {
+  background: var(--pub-surface-2);
+}
+
+.pub-btn:active {
+  background: var(--pub-accent-soft);
+}
+
+.pub-btn[disabled] {
   opacity: 0.55;
   cursor: not-allowed;
-  transform: none;
 }
 
 .pub-icon-btn {
@@ -217,14 +226,15 @@ import PublicFooter from '@/layout/public/footer.vue'
   background: var(--pub-accent-soft);
 }
 
+/* one-time entrance only; nothing on the page animates continuously */
 .pub-rise {
-  animation: pub-rise 0.6s ease both;
+  animation: pub-rise 0.5s ease both;
 }
 
 @keyframes pub-rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -235,14 +245,6 @@ import PublicFooter from '@/layout/public/footer.vue'
 @media (max-width: 760px) {
   .pub-section {
     padding: 56px 16px;
-  }
-
-  .pub-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pub-card {
-    padding: 22px;
   }
 }
 

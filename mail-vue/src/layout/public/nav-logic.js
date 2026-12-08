@@ -113,3 +113,27 @@ export function createTracker(env) {
         },
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Layout cache. Reading section positions (getBoundingClientRect / scrollHeight) forces layout, so it is
+// done once and reused for every scroll frame; per frame only arithmetic against window.scrollY remains.
+// read() -> {tops: absolute document Y per section (null = element missing), docHeight, viewportHeight}.
+// A read with a missing section is only kept for retryMs (the route component may not be mounted yet).
+// ---------------------------------------------------------------------------------------------
+export function createLayoutCache(read, {now = () => Date.now(), retryMs = 250} = {}) {
+    let data = null
+    let readAt = 0
+    let complete = false
+    return {
+        invalidate() {
+            data = null
+        },
+        get() {
+            if (data && (complete || now() - readAt < retryMs)) return data
+            data = read()
+            readAt = now()
+            complete = data.tops.every(t => t !== null)
+            return data
+        },
+    }
+}
