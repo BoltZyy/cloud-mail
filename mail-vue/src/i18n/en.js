@@ -53,6 +53,7 @@ const en = {
     reduceTransparencyDesc: 'Use solid surfaces instead of glass. Better readability and performance.',
     reduceTransparencyOn: 'Reduce transparency is on. Your glass settings are kept and apply again when it is turned off.',
     resetAppearance: 'Restore defaults',
+    backToHome: 'Back to homepage',
     viewNotice: 'Open',
     noticeInfo: 'Information',
     change: 'Change',

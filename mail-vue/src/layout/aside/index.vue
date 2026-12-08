@@ -1,10 +1,11 @@
 <template>
   <el-scrollbar class="scroll">
     <div>
-      <div class="title" :class="{ 'title-display': titleUsesDisplayFont }">
-        <img class="logo" :src="logoUrl" alt="" />
+      <a class="title" :class="{ 'title-display': titleUsesDisplayFont }" :href="homeHref"
+         :title="$t('backToHome')" @click="onLogoClick">
+        <img class="logo" :src="logoUrl" alt="" draggable="false" />
         <div>{{settingStore.settings.title}}</div>
-      </div>
+      </a>
       <button v-perm="'email:send'" class="compose-bar" type="button" @click="openCompose">
         <Icon icon="hugeicons:quill-write-01" width="22" height="22" />
         <span>{{ $t('compose') }}</span>
@@ -80,6 +81,7 @@ import { useRoute } from "vue-router";
 import {Icon} from "@iconify/vue";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
+import {createGoHome, isPlainLeftClick} from "@/layout/aside/go-home.js";
 
 const settingStore = useSettingStore();
 const uiStore = useUiStore();
@@ -89,6 +91,17 @@ const titleUsesDisplayFont = computed(() => !/\p{Script=Han}/u.test(settingStore
 
 function openCompose() {
   uiStore.writerRef.open()
+}
+
+// The logo is a real link to the homepage. The mail drawer closes by itself: the router's afterEach hook
+// hides it on small screens and the whole mail layout unmounts when the public layout takes over.
+const homeHref = router.resolve({name: 'home'}).href
+const goHome = createGoHome({router, getWriter: () => uiStore.writerRef})
+
+function onLogoClick(e) {
+  if (!isPlainLeftClick(e)) return
+  e.preventDefault()
+  goHome()
 }
 
 </script>
@@ -104,6 +117,8 @@ function openCompose() {
 }
 
 .title {
+  text-decoration: none;
+  cursor: pointer;
   margin: 10px 6px;
   height: 45px;
   border-radius: 6px;
@@ -140,6 +155,11 @@ function openCompose() {
     color: #ffffff;
   }
 
+}
+
+.title:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
 }
 
 .title.title-display {

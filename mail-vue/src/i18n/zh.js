@@ -53,6 +53,7 @@ const zh = {
     reduceTransparencyDesc: '使用实色表面代替玻璃效果，更易阅读且更流畅。',
     reduceTransparencyOn: '已开启降低透明度。你的玻璃设置会被保留，关闭后将重新生效。',
     resetAppearance: '恢复默认',
+    backToHome: '返回首页',
     viewNotice: '查看',
     noticeInfo: '公告信息',
     change: '修改',

@@ -189,7 +189,9 @@ defineExpose({
   open,
   openReply,
   openForward,
-  openDraft
+  openDraft,
+  isOpen,
+  requestClose
 })
 
 const {t} = useI18n()
@@ -765,7 +767,7 @@ function close() {
     }
   }
 
-  ElMessageBox.confirm(t('saveDraftConfirm'), {
+  return ElMessageBox.confirm(t('saveDraftConfirm'), {
     confirmButtonText: t('confirm'),
     cancelButtonText: t('cancel'),
     type: 'warning',
@@ -789,6 +791,17 @@ function close() {
     }
   })
 
+}
+
+function isOpen() {
+  return show.value
+}
+
+// Runs the normal close flow (including the "save draft?" confirmation) and reports whether the composer
+// is really closed afterwards. Dismissing the confirmation with X / Esc keeps it open and returns false.
+async function requestClose() {
+  await close()
+  return !show.value
 }
 
 </script>
