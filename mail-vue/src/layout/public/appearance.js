@@ -29,6 +29,43 @@ export const PRESET_NAMES = [...Object.keys(PRESETS), 'custom']
 export const NO_BLUR_MAX = 2
 export const NO_BLUR_MIN_OPACITY = 0.92
 
+// ---- helpers for the Settings > Appearance panel ----
+export const GLASS_FIELDS = [
+    {key: 'blur', label: 'glassBlur'},
+    {key: 'opacity', label: 'glassOpacity'},
+    {key: 'tint', label: 'glassTint'},
+    {key: 'border', label: 'glassBorder'},
+    {key: 'shadow', label: 'glassShadow'},
+]
+
+// i18n keys (src/i18n) for the preset names and short descriptions
+export const PRESET_LABEL_KEYS = {
+    default: 'presetDefault',
+    clear: 'presetClear',
+    frosted: 'presetFrosted',
+    minimal: 'presetMinimal',
+    custom: 'presetCustom',
+}
+export const PRESET_DESC_KEYS = {
+    default: 'presetDefaultDesc',
+    clear: 'presetClearDesc',
+    frosted: 'presetFrostedDesc',
+    minimal: 'presetMinimalDesc',
+}
+
+export function formatGlassValue(key, value) {
+    if (key === 'blur') return `${value}px`
+    if (key === 'opacity' || key === 'tint') return `${Math.round(value * 100)}%`
+    if (key === 'border') return `${Math.round((value / GLASS_RANGES.border.max) * 100)}%`
+    return Number(value).toFixed(1)
+}
+
+// With (almost) no blur the opacity slider cannot go below the readability floor.
+export function sliderMin(key, glass) {
+    if (key === 'opacity' && glass && glass.blur <= NO_BLUR_MAX) return NO_BLUR_MIN_OPACITY
+    return GLASS_RANGES[key].min
+}
+
 const CSS_VARS = {
     blur: ['--glass-blur', v => `${v}px`],
     opacity: ['--glass-opacity', v => `${v}`],
