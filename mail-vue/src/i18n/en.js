@@ -54,6 +54,8 @@ const en = {
     reduceTransparencyOn: 'Reduce transparency is on. Your glass settings are kept and apply again when it is turned off.',
     resetAppearance: 'Restore defaults',
     backToHome: 'Back to homepage',
+    quickMoreSettings: 'More appearance settings',
+    quickClose: 'Close',
     viewNotice: 'Open',
     noticeInfo: 'Information',
     change: 'Change',

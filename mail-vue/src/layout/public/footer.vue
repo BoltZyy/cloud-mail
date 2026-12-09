@@ -2,7 +2,7 @@
   <footer class="pub-footer">
     <div class="pub-footer-inner">
       <div class="pub-footer-brand">
-        <p class="pub-footer-name">Cloud Mail</p>
+        <p class="pub-footer-name">{{ brand }}</p>
         <p class="pub-footer-tagline">Your little corner of the internet.</p>
       </div>
 
@@ -13,7 +13,7 @@
         <router-link :to="hasToken ? '/inbox' : '/login'">{{ hasToken ? 'Open inbox' : 'Sign in' }}</router-link>
       </nav>
     </div>
-    <p class="pub-footer-copy">© {{ year }} Cloud Mail</p>
+    <p class="pub-footer-copy">© {{ year }} {{ brand }}</p>
   </footer>
 </template>
 
@@ -21,8 +21,10 @@
 import {navLinks} from '@/layout/public/nav-links.js'
 import {scrollToSection} from '@/layout/public/scroll.js'
 import {useHasToken} from '@/layout/public/use-has-token.js'
+import {useBrandName} from '@/layout/public/use-brand.js'
 
 const hasToken = useHasToken()
+const brand = useBrandName()
 const year = new Date().getFullYear()
 </script>
 

@@ -9,7 +9,7 @@
             <path d="m4 8 8 6 8-6"/>
           </svg>
         </span>
-        Cloud Mail
+        {{ brand }}
       </p>
       <h1 id="hero-title" class="hero-title">Mail, with room to play.</h1>
       <p class="hero-tagline">Your little corner of the internet.</p>
@@ -38,8 +38,10 @@
 
 <script setup>
 import {useHasToken} from '@/layout/public/use-has-token.js'
+import {useBrandName} from '@/layout/public/use-brand.js'
 
 const hasToken = useHasToken()
+const brand = useBrandName()
 </script>
 
 <style scoped>

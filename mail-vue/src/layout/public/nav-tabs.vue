@@ -158,6 +158,12 @@ onBeforeUnmount(() => observer && observer.disconnect())
   font-weight: 600;
 }
 
+@media (max-width: 340px) {
+  .tabs--bottom .tab {
+    font-size: 10px;
+  }
+}
+
 .tabs--bottom .tab-icon {
   color: inherit;
   transition: color 0.2s ease;

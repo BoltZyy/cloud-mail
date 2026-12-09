@@ -54,6 +54,8 @@ const zh = {
     reduceTransparencyOn: '已开启降低透明度。你的玻璃设置会被保留，关闭后将重新生效。',
     resetAppearance: '恢复默认',
     backToHome: '返回首页',
+    quickMoreSettings: '更多外观设置',
+    quickClose: '关闭',
     viewNotice: '查看',
     noticeInfo: '公告信息',
     change: '修改',

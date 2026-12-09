@@ -10,12 +10,22 @@
             <path d="m4 8 8 6 8-6"/>
           </svg>
         </span>
-        <span class="pub-brand-name">Cloud Mail</span>
+        <span class="pub-brand-name">{{ brand }}</span>
       </router-link>
 
       <NavTabs class="pub-nav-tabs" variant="top" :items="navItems" :model-value="active" @select="go"/>
 
       <div class="pub-nav-actions">
+        <button type="button" class="pub-icon-btn pub-nav-qs" data-qs-trigger :aria-label="t('appearanceTitle')"
+                aria-haspopup="dialog" :aria-expanded="qsOpen" aria-controls="pub-quick-settings"
+                @click="onQuickSettings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h8M18 7h2M4 17h2M12 17h8"/>
+            <circle cx="15" cy="7" r="2.5"/>
+            <circle cx="9" cy="17" r="2.5"/>
+          </svg>
+        </button>
         <button type="button" class="pub-icon-btn"
                 :aria-label="uiStore.dark ? 'Switch to light mode' : 'Switch to dark mode'" @click="toggleTheme">
           <svg v-if="uiStore.dark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
@@ -38,24 +48,49 @@
 
   <!-- Mobile only: floating bottom navigation. Hidden while a text field is focused / the keyboard is open. -->
   <nav class="pub-dock" :class="{'is-hidden': dockHidden}" aria-label="Sections">
-    <div class="pub-dock-bar">
-      <NavTabs variant="bottom" :items="navItems" :model-value="active" @select="go"/>
+    <div class="pub-dock-row">
+      <div class="pub-dock-bar">
+        <NavTabs variant="bottom" :items="navItems" :model-value="active" @select="go"/>
+      </div>
+      <button type="button" class="pub-dock-action" data-qs-trigger :aria-label="t('appearanceTitle')"
+              aria-haspopup="dialog" :aria-expanded="qsOpen" aria-controls="pub-quick-settings"
+              @click="onQuickSettings">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h8M18 7h2M4 17h2M12 17h8"/>
+          <circle cx="15" cy="7" r="2.5"/>
+          <circle cx="9" cy="17" r="2.5"/>
+        </svg>
+      </button>
     </div>
   </nav>
+
+  <QuickSettings :keyboard-open="dockHidden"/>
 </template>
 
 <script setup>
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
 import NavTabs from '@/layout/public/nav-tabs.vue'
+import QuickSettings from '@/layout/public/quick-settings.vue'
+import {useQuickSettings} from '@/layout/public/use-quick-settings.js'
 import {navItems, sectionIds} from '@/layout/public/nav-items.js'
 import {isKeyboardOpen, isTextField} from '@/layout/public/nav-logic.js'
 import {getSectionTarget, scrollToY} from '@/layout/public/scroll.js'
 import {useActiveSection} from '@/layout/public/use-active-section.js'
 import {useTheme} from '@/layout/public/use-theme.js'
 import {useHasToken} from '@/layout/public/use-has-token.js'
+import {useBrandName} from '@/layout/public/use-brand.js'
 
 const {uiStore, toggleTheme} = useTheme()
 const hasToken = useHasToken()
+const brand = useBrandName()
+const {t} = useI18n()
+const {open: qsOpen, toggle: toggleQuickSettings} = useQuickSettings()
+
+function onQuickSettings(e) {
+  toggleQuickSettings(e.currentTarget)
+}
 const {active, select} = useActiveSection(sectionIds, 'home')
 
 // Tapping a tab pins it as active and scrolls to its exact (reachable) position, so a short section
@@ -145,6 +180,7 @@ onBeforeUnmount(() => {
 
 .pub-brand {
   justify-self: start;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -152,7 +188,15 @@ onBeforeUnmount(() => {
   letter-spacing: -0.01em;
 }
 
+.pub-brand-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pub-brand-mark {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,9 +209,15 @@ onBeforeUnmount(() => {
 
 .pub-nav-actions {
   justify-self: end;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.pub-nav-qs[aria-expanded="true"],
+.pub-dock-action[aria-expanded="true"] {
+  color: var(--pub-accent);
 }
 
 .pub-nav-cta {
@@ -188,7 +238,8 @@ onBeforeUnmount(() => {
     padding-left: 14px;
   }
 
-  .pub-nav-tabs {
+  .pub-nav-tabs,
+  .pub-nav-qs {
     display: none;
   }
 
@@ -213,9 +264,18 @@ onBeforeUnmount(() => {
     transition: transform 0.25s ease, visibility 0s linear 0.25s;
   }
 
+  /* tab capsule + a separate round button (like the accessory next to Apple Music's tab bar) */
+  .pub-dock-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: min(420px, 100%);
+  }
+
   .pub-dock-bar {
     pointer-events: auto;
-    width: min(420px, 100%);
+    flex: 1;
+    min-width: 0;
     padding: 6px;
     border: 1px solid var(--glass-border-color);
     border-radius: 999px;
@@ -224,12 +284,40 @@ onBeforeUnmount(() => {
     -webkit-backdrop-filter: var(--glass-backdrop);
     backdrop-filter: var(--glass-backdrop);
   }
+
+  /* same height as the capsule: 6 + 52 + 6 + 2px border */
+  .pub-dock-action {
+    pointer-events: auto;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    padding: 0;
+    border: 1px solid var(--glass-border-color);
+    border-radius: 999px;
+    background: var(--glass-fill);
+    box-shadow: var(--glass-shadow-effect);
+    -webkit-backdrop-filter: var(--glass-backdrop);
+    backdrop-filter: var(--glass-backdrop);
+    color: var(--pub-text);
+    font: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  .pub-dock-action:active {
+    transform: scale(0.96);
+  }
 }
 
 /* no backdrop-filter support: fall back to a solid surface (kept last so it wins over the rules above) */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .pub-nav,
-  .pub-dock-bar {
+  .pub-dock-bar,
+  .pub-dock-action {
     background: var(--glass-solid);
   }
 }
