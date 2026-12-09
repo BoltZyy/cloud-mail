@@ -69,13 +69,12 @@
 </template>
 
 <script setup>
-import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import NavTabs from '@/layout/public/nav-tabs.vue'
 import QuickSettings from '@/layout/public/quick-settings.vue'
 import {useQuickSettings} from '@/layout/public/use-quick-settings.js'
 import {navItems, sectionIds} from '@/layout/public/nav-items.js'
-import {isKeyboardOpen, isTextField} from '@/layout/public/nav-logic.js'
+import {useKeyboardOpen} from '@/layout/public/use-keyboard-open.js'
 import {getSectionTarget, scrollToY} from '@/layout/public/scroll.js'
 import {useActiveSection} from '@/layout/public/use-active-section.js'
 import {useTheme} from '@/layout/public/use-theme.js'
@@ -106,42 +105,8 @@ function goHome() {
   go('home')
 }
 
-// Keep the dock out of the way of forms and the Android keyboard.
-const fieldFocused = ref(false)
-const viewportShrunk = ref(false)
-const dockHidden = computed(() => fieldFocused.value || viewportShrunk.value)
-let focusTimer = 0
-
-function onFocusIn(e) {
-  clearTimeout(focusTimer)
-  fieldFocused.value = isTextField(e.target)
-}
-
-function onFocusOut() {
-  clearTimeout(focusTimer)
-  focusTimer = setTimeout(() => {
-    fieldFocused.value = isTextField(document.activeElement)
-  }, 80)
-}
-
-function onViewport() {
-  const vv = window.visualViewport
-  if (!vv) return
-  viewportShrunk.value = isKeyboardOpen({innerHeight: window.innerHeight, viewportHeight: vv.height, scale: vv.scale})
-}
-
-onMounted(() => {
-  document.addEventListener('focusin', onFocusIn)
-  document.addEventListener('focusout', onFocusOut)
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewport)
-})
-
-onBeforeUnmount(() => {
-  clearTimeout(focusTimer)
-  document.removeEventListener('focusin', onFocusIn)
-  document.removeEventListener('focusout', onFocusOut)
-  if (window.visualViewport) window.visualViewport.removeEventListener('resize', onViewport)
-})
+// Keep the dock out of the way of forms and the Android keyboard (shared signal, see use-keyboard-open.js).
+const dockHidden = useKeyboardOpen()
 </script>
 
 <!--

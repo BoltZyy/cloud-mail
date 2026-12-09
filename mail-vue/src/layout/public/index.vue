@@ -5,12 +5,14 @@
       <router-view />
     </main>
     <PublicFooter />
+    <LiteHint />
   </div>
 </template>
 
 <script setup>
 import PublicNavbar from '@/layout/public/navbar.vue'
 import PublicFooter from '@/layout/public/footer.vue'
+import LiteHint from '@/layout/public/lite-hint.vue'
 </script>
 
 <!--
