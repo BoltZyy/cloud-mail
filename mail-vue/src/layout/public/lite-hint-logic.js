@@ -3,10 +3,13 @@
 // The composable (use-lite-hint.js) only wires browser events to these functions.
 
 // ---------------------------------------------------------------------------------------------
-// Rollout. The hint is DORMANT for everyone until the thresholds below have been calibrated on real phones.
-// Calibrate with the hidden debug flag (see resolveMode), then flip this to true.
+// Rollout. ENABLED after calibration on a real phone: healthy scrolling (58-61 fps, 0% jank) never triggers, and
+// ?liteHint=stress showed the whole path (measure -> trigger -> prompt) working end to end.
+// Kill switch for everyone: set this back to false (the hint then does nothing and attaches nothing).
+// Per device: ?liteHint=off. The thresholds in METER were calibrated on a single device; adjust them with
+// ?liteHint=log on more phones if needed.
 // ---------------------------------------------------------------------------------------------
-export const ROLLOUT_ENABLED = false
+export const ROLLOUT_ENABLED = true
 
 export const STORAGE_KEY = 'appearance-hint'          // {v:1, choice, at} - separate from the 'appearance' state
 export const DEBUG_KEY = 'appearance-hint-debug'      // log | on | show | off
