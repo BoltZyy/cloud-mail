@@ -7,17 +7,29 @@ import {
     DONE_DISMISS_MS,
     METER,
     STORAGE_KEY,
+    STRESS_BLOCK_MS,
+    buildDebugLines,
     checkEligibility,
+    classifyResize,
     createBurstSampler,
     createDecisionActions,
     createHintStorage,
     createJankMeter,
+    decideAfterBurst,
     formatBurstLine,
     isSuppressed,
     lowSpecHint,
     parseHintParam,
     resolveMode,
 } from '@/layout/public/lite-hint-logic.js'
+
+// stress mode only: hold the main thread for a while, like a slow phone would
+function busyWait(ms) {
+    const end = performance.now() + ms
+    while (performance.now() < end) {
+        // spin
+    }
+}
 
 // Wires browser events to lite-hint-logic.js. While the feature is dormant (rollout off, no debug flag) nothing
 // is listening at all: no scroll handler, no requestAnimationFrame.
@@ -39,8 +51,13 @@ export function useLiteHint() {
     let measuring = false
     let shownOnce = false
     let dismissTimer = 0
-    let burstLines = []
     let modeName = 'rollout'
+    // debug-panel bookkeeping (cheap: strings and counters, nothing per frame)
+    let burstLines = []
+    let lastIgnored = ''
+    let blockedReason = ''
+    let tolerated = {count: 0, last: ''}
+    let sizeBaseline = {w: 0, h: 0}
 
     const safe = fn => {
         try {
@@ -68,24 +85,35 @@ export function useLiteHint() {
         })
     }
 
-    // calibration aid: a small on-screen readout (a phone has no console) plus console output
-    function refreshDebug() {
-        if (!mode.overlay) return
-        const s = signals()
-        const required = lowSpecHint(s) ? METER.requiredLowSpec : METER.required
-        debugLines.value = [
-            `lite-hint mode=${modeName} preset=${store.glass.preset} blur=${store.glass.blur} rtp=${store.reduceTransparency}`,
-            `eligible=${eligibility().reason} mem=${s.deviceMemory ?? '?'} cores=${s.hardwareConcurrency ?? '?'} save=${s.saveData}`,
-            `bad=${meter ? meter.badCount() : 0}/${METER.window} frames=${meter ? meter.totalFrames : 0} need=${required}`,
-            ...burstLines,
-        ]
+    function requiredBadBursts() {
+        return lowSpecHint(signals()) ? METER.requiredLowSpec : METER.required
     }
 
-    function log(line) {
-        if (!mode.log) return
-        console.log('[lite-hint]', line)
-        burstLines = [...burstLines, line].slice(-3)
-        refreshDebug()
+    // calibration aid: a small on-screen readout (a phone has no console). Only exists in debug modes, and it is
+    // refreshed when a burst ends or the state changes, never per frame.
+    function refreshDebug() {
+        if (!mode.overlay) return
+        const required = requiredBadBursts()
+        debugLines.value = buildDebugLines({
+            modeName,
+            stress: mode.stress,
+            allowPrompt: mode.allowPrompt,
+            preset: store.glass.preset,
+            blur: store.glass.blur,
+            rtp: store.reduceTransparency,
+            eligibility: eligibility(),
+            signals: signals(),
+            required,
+            badCount: meter ? meter.badCount() : 0,
+            totalFrames: meter ? meter.totalFrames : 0,
+            measuring,
+            shown: shownOnce,
+            forced: mode.forceShow && !shownOnce,
+            triggerReached: meter ? meter.shouldPrompt(required) : false,
+            bursts: burstLines,
+            lastIgnored: blockedReason ? `prompt blocked: ${blockedReason}` : lastIgnored,
+            tolerated,
+        })
     }
 
     function clearDismissTimer() {
@@ -97,16 +125,30 @@ export function useLiteHint() {
         sampler.onScroll()
     }
 
-    function disturb() {
-        sampler.disturb()
+    // `resize` fires when the mobile address bar slides in or out while scrolling. Only a width change or a large
+    // height change (keyboard) disturbs the measurement; small toolbar-sized changes are just counted.
+    function onResize() {
+        const next = {w: window.innerWidth, h: window.innerHeight}
+        const r = classifyResize(sizeBaseline, next)
+        sizeBaseline = next
+        if (r.disruptive) sampler.disturb(r.label)
+        else if (mode.overlay) tolerated = {count: tolerated.count + 1, last: r.label}
+    }
+
+    function onVisibility() {
+        if (document.hidden) sampler.disturb('tab hidden')
     }
 
     function startMeasuring() {
         if (measuring) return
         measuring = true
         meter = createJankMeter()
+        sizeBaseline = {w: window.innerWidth, h: window.innerHeight}
         sampler = createBurstSampler({
-            raf: cb => requestAnimationFrame(cb),
+            raf: cb => requestAnimationFrame(t => {
+                if (mode.stress) busyWait(STRESS_BLOCK_MS)
+                cb(t)
+            }),
             caf: id => cancelAnimationFrame(id),
             setTimer: (fn, ms) => setTimeout(fn, ms),
             clearTimer: handle => clearTimeout(handle),
@@ -119,8 +161,8 @@ export function useLiteHint() {
             onEnd,
         })
         window.addEventListener('scroll', onScroll, {passive: true})
-        window.addEventListener('resize', disturb)
-        document.addEventListener('visibilitychange', disturb)
+        window.addEventListener('resize', onResize)
+        document.addEventListener('visibilitychange', onVisibility)
         refreshDebug()
     }
 
@@ -128,19 +170,31 @@ export function useLiteHint() {
         if (!measuring) return
         measuring = false
         window.removeEventListener('scroll', onScroll)
-        window.removeEventListener('resize', disturb)
-        document.removeEventListener('visibilitychange', disturb)
+        window.removeEventListener('resize', onResize)
+        document.removeEventListener('visibilitychange', onVisibility)
         sampler.stop()
     }
 
     function onEnd(result) {
-        log(formatBurstLine(result))
-        if (!result.valid || shownOnce || !mode.allowPrompt) return
-        const required = lowSpecHint(signals()) ? METER.requiredLowSpec : METER.required
-        if (!meter.shouldPrompt(required)) return
-        const e = eligibility()
-        if (e.ok) show()
-        else log(`prompt blocked: ${e.reason}`)
+        const line = formatBurstLine(result)
+        if (mode.log) console.log('[lite-hint]', line)
+        if (result.valid) burstLines = [...burstLines, line].slice(-2)
+        else lastIgnored = line
+        const decision = decideAfterBurst({
+            result,
+            shownOnce,
+            allowPrompt: mode.allowPrompt,
+            shouldPrompt: result.valid && meter.shouldPrompt(requiredBadBursts()),
+            eligibility: eligibility(),
+        })
+        if (decision.action === 'show') {
+            blockedReason = ''
+            show()
+        } else if (decision.action === 'blocked') {
+            blockedReason = decision.reason
+            if (mode.log) console.log('[lite-hint]', `prompt blocked: ${decision.reason}`)
+        }
+        refreshDebug()
     }
 
     function show() {
@@ -203,6 +257,7 @@ export function useLiteHint() {
     watch(phase, value => {
         if (value === 'idle') document.removeEventListener('keydown', onKeyDown)
         else document.addEventListener('keydown', onKeyDown)
+        if (mode) refreshDebug()
     })
 
     // the user changed the look themselves (Quick Settings, Settings): stop asking
@@ -219,7 +274,7 @@ export function useLiteHint() {
             local: safe(() => window.localStorage),
             session: safe(() => window.sessionStorage),
         })
-        // ?liteHint=log|on|show|off|reset|clear, handy on a phone without a console
+        // ?liteHint=log|on|stress|show|off|reset|clear, handy on a phone without a console
         const param = parseHintParam(location.search)
         if (param.value) {
             storage.applyParam(param.value)

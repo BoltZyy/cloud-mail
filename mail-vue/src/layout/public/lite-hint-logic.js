@@ -35,9 +35,14 @@ export const METER = {
     requiredLowSpec: 1,    // ... or 1 when static hints also say "low spec" (hints never trigger on their own)
 }
 
+// stress mode (debug only): every frame during a scroll burst is held up by this long, to imitate a slow phone
+export const STRESS_BLOCK_MS = 45
+// a resize is only treated as a disturbance when it is not just the mobile browser's toolbar sliding in or out
+export const RESIZE_DISRUPT_PX = 150
+
 const PARAM = 'liteHint'
-const PARAM_VALUES = ['log', 'on', 'show', 'off', 'reset', 'clear']
-const DEBUG_VALUES = ['log', 'on', 'show', 'off']
+const PARAM_VALUES = ['log', 'on', 'show', 'stress', 'off', 'reset', 'clear']
+const DEBUG_VALUES = ['log', 'on', 'show', 'stress', 'off']
 const CHOICES = ['accepted', 'snoozed', 'never']
 
 // ?liteHint=log|on|show|off|reset|clear  (handy on a phone, where there is no console)
@@ -51,24 +56,40 @@ export function parseHintParam(search) {
     return {value, cleanSearch: rest ? `?${rest}` : ''}
 }
 
-// log  : measure + console + overlay, never prompts (calibration)
-// on   : same, and the prompt may appear on this device
-// show : show the prompt right away (to look at the UI)
-// off  : disabled
-// none : follows ROLLOUT_ENABLED, silent
+// log    : measure + console + overlay, never prompts (calibration)
+// on     : same, and the prompt may appear on this device
+// stress : like "on", but frames are artificially slowed during scrolling, to watch the whole path
+//          (measure -> trigger -> prompt) work on a phone that is actually fast
+// show   : show the prompt right away (to look at the UI)
+// off    : disabled
+// none   : follows ROLLOUT_ENABLED, silent
 export function resolveMode(debugValue, rollout = ROLLOUT_ENABLED) {
     switch (debugValue) {
         case 'off':
-            return {measure: false, log: false, overlay: false, allowPrompt: false, forceShow: false, measureAlways: false}
+            return {measure: false, log: false, overlay: false, allowPrompt: false, forceShow: false, measureAlways: false, stress: false}
         case 'log':
-            return {measure: true, log: true, overlay: true, allowPrompt: false, forceShow: false, measureAlways: true}
+            return {measure: true, log: true, overlay: true, allowPrompt: false, forceShow: false, measureAlways: true, stress: false}
         case 'on':
-            return {measure: true, log: true, overlay: true, allowPrompt: true, forceShow: false, measureAlways: true}
+            return {measure: true, log: true, overlay: true, allowPrompt: true, forceShow: false, measureAlways: true, stress: false}
+        case 'stress':
+            return {measure: true, log: true, overlay: true, allowPrompt: true, forceShow: false, measureAlways: true, stress: true}
         case 'show':
-            return {measure: true, log: true, overlay: true, allowPrompt: true, forceShow: true, measureAlways: true}
+            return {measure: true, log: true, overlay: true, allowPrompt: true, forceShow: true, measureAlways: true, stress: false}
         default:
-            return {measure: !!rollout, log: false, overlay: false, allowPrompt: !!rollout, forceShow: false, measureAlways: false}
+            return {measure: !!rollout, log: false, overlay: false, allowPrompt: !!rollout, forceShow: false, measureAlways: false, stress: false}
     }
+}
+
+// Android Chrome resizes the viewport (and fires `resize`) when the address bar slides away while scrolling.
+// That is not a reason to throw the burst away: only a width change (rotation, window resize) or a big height
+// change (on-screen keyboard) disturbs the measurement. prev/next: {w, h}.
+export function classifyResize(prev, next, threshold = RESIZE_DISRUPT_PX) {
+    const dw = next.w - prev.w
+    const dh = next.h - prev.h
+    const sign = n => (n > 0 ? `+${n}` : `${n}`)
+    if (dw !== 0) return {disruptive: true, label: `resize w${sign(dw)}`}
+    if (Math.abs(dh) > threshold) return {disruptive: true, label: `resize h${sign(dh)}`}
+    return {disruptive: false, label: `h${sign(dh)}`}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -251,12 +272,13 @@ export function createJankMeter(config = METER) {
             const b = burst
             burst = null
             if (!b) return {valid: false, reason: 'no-burst'}
-            if (disturbed) return {valid: false, reason: 'disturbed'}
-            if (b.gaps > 1) return {valid: false, reason: 'stalls'}
+            // `disturbed` may be a reason string (e.g. "resize h+320", "tab hidden", "warm-up")
+            if (disturbed) return {valid: false, reason: 'disturbed', detail: typeof disturbed === 'string' ? disturbed : ''}
+            if (b.gaps > 1) return {valid: false, reason: 'stalls', detail: `${b.gaps} stalls`}
             const duration = b.first !== null && b.last !== null ? b.last - b.first : 0
-            if (duration < config.minBurstMs) return {valid: false, reason: 'short'}
+            if (duration < config.minBurstMs) return {valid: false, reason: 'short', detail: `${Math.round(duration)} ms`}
             const deltas = b.deltas.slice(1) // the first interval is start-up
-            if (deltas.length < config.minFrames) return {valid: false, reason: 'few-frames'}
+            if (deltas.length < config.minFrames) return {valid: false, reason: 'few-frames', detail: `${deltas.length} frames`}
             const summary = summarizeBurst(deltas, config)
             const verdict = classifyBurst(summary, config)
             if (verdict !== 'capped') {
@@ -287,7 +309,7 @@ export function createBurstSampler(env) {
     let bursting = false
     let rafId = 0
     let idleTimer = null
-    let disturbed = false
+    let disturbed = ''
     let startedAt = 0
 
     function tick(t) {
@@ -305,7 +327,7 @@ export function createBurstSampler(env) {
             rafId = 0
         }
         const early = startedAt - env.loadedAt < env.warmupMs
-        env.onEnd(env.meter.endBurst({disturbed: disturbed || early}))
+        env.onEnd(env.meter.endBurst({disturbed: disturbed || (early ? 'warm-up' : '')}))
     }
 
     return {
@@ -315,15 +337,16 @@ export function createBurstSampler(env) {
             idleTimer = env.setTimer(end, env.idleMs)
             if (!bursting) {
                 bursting = true
-                disturbed = false
+                disturbed = ''
                 startedAt = env.now()
                 env.meter.startBurst()
                 rafId = env.raf(tick)
             }
         },
         // resize / tab hidden during a burst: the numbers would mean nothing
-        disturb() {
-            if (bursting) disturbed = true
+        // reason: shown in the debug panel; the first reason of a burst wins
+        disturb(reason = 'disturbance') {
+            if (bursting && !disturbed) disturbed = reason
         },
         get active() {
             return bursting
@@ -336,6 +359,14 @@ export function createBurstSampler(env) {
             bursting = false
         },
     }
+}
+
+// What to do when a scroll burst has just ended. Pure, so the whole path "frames -> trigger -> prompt" can be tested.
+// Returns {action: 'none' | 'show' | 'blocked', reason}.
+export function decideAfterBurst({result, shownOnce, allowPrompt, shouldPrompt, eligibility}) {
+    if (!result.valid || shownOnce || !allowPrompt || !shouldPrompt) return {action: 'none', reason: ''}
+    if (eligibility.ok) return {action: 'show', reason: ''}
+    return {action: 'blocked', reason: eligibility.reason}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -362,7 +393,55 @@ export function createDecisionActions({applyPreset, storage, now = () => Date.no
 }
 
 export function formatBurstLine(result) {
-    if (!result.valid) return `burst ignored: ${result.reason}`
+    if (!result.valid) return `burst ignored: ${result.reason}${result.detail ? ` (${result.detail})` : ''}`
     const s = result.summary
     return `burst ${result.verdict}: ${s.frames} frames, ${s.fps.toFixed(0)} fps, jank ${(s.jankRatio * 100).toFixed(0)}%, p90 ${s.p90.toFixed(0)} ms`
+}
+
+// ---------------------------------------------------------------------------------------------
+// Debug panel text (only ever built when a debug flag is set)
+// ---------------------------------------------------------------------------------------------
+const HINTS = {
+    'preset-not-default': 'pick the Default preset (Quick Settings) to let the prompt appear',
+    'reduce-transparency': 'turn Reduce transparency off',
+    'os-reduce-transparency': 'the OS asks for reduced transparency',
+    'filter-off': 'blur is already off (Minimal)',
+    decision: 'a decision is stored: use ?liteHint=reset',
+    'session-dismissed': 'dismissed for this session: reload the tab',
+    hidden: 'the tab is not visible',
+}
+
+export function blockHint(reason) {
+    return HINTS[reason] || ''
+}
+
+// One clear status line: where is the pipeline right now?
+export function describeStatus(s) {
+    if (s.shown) return 'PROMPT SHOWN'
+    if (s.forced) return 'FORCED SHOW (?liteHint=show)'
+    if (s.triggerReached) {
+        if (!s.allowPrompt) return 'TRIGGER REACHED (log mode: no prompt)'
+        if (s.eligibility.ok) return 'TRIGGER REACHED -> showing prompt'
+        return `TRIGGER REACHED but BLOCKED: ${s.eligibility.reason}`
+    }
+    if (s.measuring) return s.allowPrompt && !s.eligibility.ok ? `MEASURING (prompt blocked: ${s.eligibility.reason})` : 'MEASURING'
+    return 'IDLE'
+}
+
+// s: {modeName, stress, allowPrompt, preset, blur, rtp, eligibility, signals, required, badCount, totalFrames,
+//     measuring, shown, forced, triggerReached, bursts[], lastIgnored, tolerated{count,last}}
+export function buildDebugLines(s, config = METER) {
+    const lines = [
+        `LITE HINT DEBUG  mode=${s.modeName}${s.stress ? ` (stress +${STRESS_BLOCK_MS} ms/frame)` : ''}`,
+        `STATUS: ${describeStatus(s)}`,
+        `preset=${s.preset} blur=${s.blur} rtp=${s.rtp} eligible=${s.eligibility.reason}`,
+        `trigger: bad ${s.badCount}/${s.required} | frames ${s.totalFrames}/${config.totalFramesMin} | last ${config.window} bursts`,
+        `device: mem=${s.signals.deviceMemory ?? '?'} cores=${s.signals.hardwareConcurrency ?? '?'} save=${s.signals.saveData}`,
+    ]
+    const hint = !s.eligibility.ok && s.allowPrompt ? blockHint(s.eligibility.reason) : ''
+    if (hint) lines.push(`hint: ${hint}`)
+    for (const b of s.bursts) lines.push(b)
+    if (s.lastIgnored) lines.push(s.lastIgnored)
+    if (s.tolerated && s.tolerated.count) lines.push(`resizes tolerated: ${s.tolerated.count} (last ${s.tolerated.last})`)
+    return lines
 }
