@@ -105,13 +105,13 @@
 
 - **文件存储**：[Cloudflare R2](https://developers.cloudflare.com/r2/)
 
-## 目录结构 y
+## 目录结构
 
 ```
 cloud-mail
 ├── mail-worker                    # worker后端项目
 │   ├── src
-│   │   ├── aupi                    # api接口层
+│   │   ├── api                    # api接口层
 │   │   ├── const                  # 项目常量
 │   │   ├── dao                    # 数据访问层
 │   │   ├── email                  # 邮件处理接收
