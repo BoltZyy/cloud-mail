@@ -6,7 +6,30 @@ import {cvtR2Url} from "@/utils/convert.js";
 
 const routes = [
     {
+        // Public area (no login required). Add future public pages
+        // (playground, community, ...) as children with meta.public = true.
         path: '/',
+        name: 'public-layout',
+        component: () => import('@/layout/public/index.vue'),
+        children: [
+            {
+                path: '',
+                name: 'home',
+                component: () => import('@/views/home/index.vue'),
+                meta: {
+                    title: 'home',
+                    name: 'home',
+                    public: true
+                }
+            }
+        ]
+    },
+    {
+        // Private mail app. The name 'layout' is kept on purpose: init.js, login and
+        // permission routes call router.addRoute('layout', ...) / replace({name: 'layout'}).
+        // Children use absolute paths (/inbox, /starred, ...), so only the parent
+        // path moved off '/'. Visiting it redirects to /inbox.
+        path: '/_private',
         name: 'layout',
         redirect: '/inbox',
         component: () => import('@/layout/index.vue'),
@@ -103,8 +126,9 @@ router.beforeEach((to, from, next) => {
     }
 
     const token = localStorage.getItem('token')
+    const isPublic = to.meta.public === true
 
-    if (!token && !to.path.startsWith('/login')) {
+    if (!token && !isPublic && !to.path.startsWith('/login')) {
         return next({name: 'login'})
     }
 
@@ -114,6 +138,11 @@ router.beforeEach((to, from, next) => {
     }
 
     if (token && to.path.startsWith('/login')) {
+        // Coming from a cold start or the public homepage -> go to the mailbox
+        // (same result as before, when '/' redirected to /inbox).
+        if (!from.matched.length || from.meta.public) {
+            return next({name: 'layout'})
+        }
         return next(from.path)
     }
 

@@ -1,0 +1,139 @@
+/*
+  Cloud Mail appearance tokens.
+
+  Single home for user-adjustable appearance. Loaded globally from main.js, so every
+  surface (public pages, mail app, popovers, dialogs) can read the same variables.
+
+  How it fits with the existing theme system
+  - Light/dark is unchanged: <html class="dark"> (uiStore.dark). This file only adds
+    palette values for glass under :root / .dark; it does not touch style.css tokens.
+  - The adjustable inputs below are written as inline custom properties on <html> by
+    appearance.js (and by the tiny script in index.html before first paint). The values
+    here are the Default preset and only apply when nothing is stored.
+  - Keep the Default numbers in sync with PRESETS.default in appearance.js.
+  - When preset numbers are retuned, bump STATE_VERSION in appearance.js so stored copies
+    of the old numbers are migrated.
+
+  Adding another appearance property later: add a new numbered section here, a field in
+  the appearance store, and an entry in appearance.js (RANGES / apply).
+*/
+
+/* ---------- 1. Glass ---------- */
+:root {
+  /* user-adjustable inputs */
+  --glass-blur: 24px;      /* 0 - 40px */
+  --glass-opacity: 0.62;   /* 0.3 - 1 */
+  --glass-tint: 0.08;      /* 0 - 1, how much accent colour is mixed into the glass */
+  --glass-border: 0.12;    /* 0 - 0.4, edge strength: hairline + inner highlight + sheen all scale with it */
+  --glass-shadow: 1;       /* 0 - 3, shadow strength */
+
+  /* internal constants */
+  --glass-saturate: 1.8;
+
+  /* theme palette (light) */
+  --glass-base-rgb: 255 255 255;
+  --glass-tint-rgb: 100 84 200;
+  --glass-edge-rgb: 30 29 36;
+  --glass-shadow-rgb: 30 29 36;
+  --glass-highlight-rgb: 255 255 255;
+  --glass-shadow-alpha: 0.12;   /* strength of the drop shadow at --glass-shadow: 1 */
+  --glass-highlight-k: 4.5;     /* inner top highlight = border * k */
+  --glass-sheen-k: 1.5;         /* soft light along the top of the surface = border * k */
+  --glass-lens-alpha: 0.14;     /* fill of the active-tab capsule */
+
+  /* ---- derived tokens: this is what components consume ---- */
+  --glass-solid: rgb(var(--glass-base-rgb));
+  --glass-bg: rgb(var(--glass-base-rgb) / var(--glass-opacity));
+  --glass-sheen: linear-gradient(
+    180deg,
+    rgb(var(--glass-highlight-rgb) / calc(var(--glass-border) * var(--glass-sheen-k))) 0%,
+    rgb(var(--glass-highlight-rgb) / 0) 60%
+  );
+  --glass-fill: var(--glass-sheen), var(--glass-bg);
+  --glass-border-color: rgb(var(--glass-edge-rgb) / var(--glass-border));
+  /* two soft drop shadows (contact + ambient), then an inner top highlight and a faint inner bottom shade */
+  --glass-shadow-effect:
+    0 calc(var(--glass-shadow) * 1px) calc(var(--glass-shadow) * 3px) rgb(var(--glass-shadow-rgb) / calc(var(--glass-shadow) * var(--glass-shadow-alpha) * 0.5)),
+    0 calc(var(--glass-shadow) * 10px) calc(var(--glass-shadow) * 28px) rgb(var(--glass-shadow-rgb) / calc(var(--glass-shadow) * var(--glass-shadow-alpha))),
+    inset 0 1px 0 rgb(var(--glass-highlight-rgb) / calc(var(--glass-border) * var(--glass-highlight-k))),
+    inset 0 -1px 0 rgb(var(--glass-edge-rgb) / calc(var(--glass-border) * 0.5));
+  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+
+  /* active-tab capsule ("lens"): lighter than the bar, no backdrop filter of its own (cheap) */
+  --glass-lens-rgb: var(--glass-tint-rgb);
+  --glass-lens-bg: rgb(var(--glass-lens-rgb) / var(--glass-lens-alpha));
+  --glass-lens-shadow:
+    inset 0 0 0 1px rgb(var(--glass-lens-rgb) / calc(var(--glass-border) * 2)),
+    inset 0 1px 0 rgb(var(--glass-highlight-rgb) / calc(var(--glass-border) * var(--glass-highlight-k))),
+    0 calc(var(--glass-shadow) * 2px) calc(var(--glass-shadow) * 8px) rgb(var(--glass-lens-rgb) / calc(var(--glass-shadow) * 0.18));
+}
+
+/* theme palette (dark) */
+.dark {
+  --glass-base-rgb: 24 24 31;
+  --glass-tint-rgb: 169 156 240;
+  --glass-edge-rgb: 237 235 245;
+  --glass-shadow-rgb: 0 0 0;
+  --glass-shadow-alpha: 0.5;
+  --glass-highlight-k: 1.6;
+  --glass-sheen-k: 0.9;
+  --glass-lens-alpha: 0.22;
+}
+
+/*
+  Mobile profile: a little less colour boost in the backdrop filter (one less thing to compute per frame on
+  mid-range phones). Blur, opacity and edges are left alone so the look stays the same.
+*/
+@media (max-width: 820px) {
+  :root {
+    --glass-saturate: 1.6;
+  }
+}
+
+/* mix the accent into the glass colour where the browser supports color-mix() */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --glass-bg: color-mix(
+      in srgb,
+      color-mix(in srgb, rgb(var(--glass-tint-rgb)) calc(var(--glass-tint) * 35%), rgb(var(--glass-base-rgb))) calc(var(--glass-opacity) * 100%),
+      transparent
+    );
+  }
+}
+
+/*
+  Reduce Transparency: every glass surface becomes solid and drops its backdrop filter and sheen.
+  !important is needed because appearance.js writes the user's values as inline styles on
+  <html>; the user's custom values are kept and come back when the option is switched off.
+*/
+:root[data-reduce-transparency="true"] {
+  --glass-blur: 0px !important;
+  --glass-opacity: 1 !important;
+  --glass-tint: 0 !important;
+  --glass-saturate: 1 !important;
+  --glass-backdrop: none !important;
+  --glass-sheen: none !important;
+}
+
+/*
+  Filter off: with (almost) no blur there is nothing to soften, so the backdrop filter is removed entirely
+  instead of running blur(0) + saturate(). Set by appearance.js / index.html when blur <= NO_BLUR_MAX.
+*/
+:root[data-glass-filter="off"] {
+  --glass-backdrop: none !important;
+}
+
+/* Opt-in utility for glass surfaces (navigation, floating controls, popovers, dialogs) */
+.glass-surface {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border-color);
+  box-shadow: var(--glass-shadow-effect);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface {
+    background: var(--glass-solid);
+  }
+}
