@@ -1,3 +1,8 @@
+# Stage 6a: CSP in REPORT-ONLY mode (nothing is blocked; violations show in the browser console).
+# Keep the two sha256 hashes in sync with the inline <script> blocks in index.html
+# (theme script + appearance pre-paint script). Any edit to those scripts changes their hash.
+/*
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-dATSunqZ1mwH92Ez2PxK8IiIWVLHt9bjBs7Z8kggvmw=' 'sha256-po6+/ftlE+G+KIuUuoKzzLhe5aI5MpIox8ce8f/3NQ0=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.github.com; frame-src 'self' blob: https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 /assets/*
   Cache-Control: public, max-age=31556952, immutable
 /tinymce/*
