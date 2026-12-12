@@ -3,6 +3,8 @@ import NProgress from 'nprogress';
 import {useUiStore} from "@/store/ui.js";
 import {useSettingStore} from "@/store/setting.js";
 import {cvtR2Url} from "@/utils/convert.js";
+import {shouldClearOnNavigation} from "@/utils/session-cleanup.js";
+import {clearSessionCache} from "@/utils/clear-session-cache.js";
 
 const routes = [
     {
@@ -204,6 +206,18 @@ router.afterEach((to) => {
     }
 
     first = false
+})
+
+// Session ended (landed on /login without a token): drop the per-account caches that are persisted
+// globally per browser (store `email` -> contentData, store `writer` -> sendRecipientRecord).
+router.afterEach((to, from, failure) => {
+    if (shouldClearOnNavigation({
+        toPath: to.path,
+        hasToken: !!localStorage.getItem('token'),
+        failed: !!failure,
+    })) {
+        clearSessionCache()
+    }
 })
 
 function removeLoading() {
