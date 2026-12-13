@@ -32,9 +32,13 @@ import {useUiStore} from "@/store/ui.js";
 import writer from '@/layout/write/index.vue'
 import StaleBanner from '@/components/stale-banner/index.vue'
 import AddAccount from '@/components/add-account/index.vue'
-import {startWatching, stopWatching} from '@/utils/use-accounts.js'
+import {prepareAccounts, startWatching, stopWatching} from '@/utils/use-accounts.js'
+import {useUserStore} from '@/store/user.js'
 
 const uiStore = useUiStore();
+const userStore = useUserStore();
+// register the 401 listener and record the running session's account before any child makes its first request
+prepareAccounts(userStore.user)
 const writerRef = ref({})
 const isMobile = ref(window.innerWidth < 1025)
 const handleResize = () => {

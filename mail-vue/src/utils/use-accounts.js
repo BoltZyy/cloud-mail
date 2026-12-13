@@ -73,12 +73,6 @@ function toast(result, context) {
     ElMessage({message: d.text || t(d.key, d.params || {}), type: 'error', plain: true, grouping: true})
 }
 
-// ---- called by init.js / login: the session account is always represented in the list ----
-export async function syncCurrentAccount(user) {
-    if (!user || !user.email) return null
-    return getController().syncCurrent({email: user.email, isAdmin: user.type === 0})
-}
-
 export function openAddDialog({email = '', relogin = false} = {}) {
     addDialog.email = email
     addDialog.relogin = relogin
@@ -136,17 +130,29 @@ export async function signOutAll() {
 
 export const acknowledgeStale = () => getController().acknowledgeStale()
 
-// Creates the controller (and registers the session-ended listener) without touching the UI; init.js calls this
-// before its first authenticated request so even a 401 on cold start is recorded.
-export function prepareAccounts() {
-    getController()
+// Called from the private layout's setup (before its children run): creates the controller, registers the
+// session-ended listener (so a 401 from a child's first request is recorded) and makes sure the running session's
+// account is in the list. It must NOT be called from init.js: main.js has a top-level await on init(), and anything
+// awaited there that (transitively) imports the entry chunk can never settle, which leaves the splash screen forever.
+export function prepareAccounts(user) {
+    try {
+        const c = getController()
+        if (user && user.email) c.syncCurrent({email: user.email, isAdmin: user.type === 0})
+        return true
+    } catch (e) {
+        return false // the multi-account feature must never stop the mailbox from rendering
+    }
 }
 
-// The private layout starts/stops the cross-tab watchers.
+// The private layout starts/stops the cross-tab watchers once it is mounted.
 export function startWatching() {
-    getController()
-    sync.start()
-    ctrl.check()
+    try {
+        getController()
+        sync.start()
+        ctrl.check()
+    } catch (e) {
+        // same rule: never block the app
+    }
 }
 
 export function stopWatching() {
