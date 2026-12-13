@@ -82,6 +82,12 @@ export function setActive(state, email, now = Date.now()) {
     return {ok: true, state: {...st, activeEmail: e, items: st.items.map((it, k) => (k === i ? {...it, lastUsedAt: now} : it))}}
 }
 
+// The active session ended (401 / logout): nobody is active any more. Same state object when already cleared.
+export function clearActive(state) {
+    const st = ensure(state)
+    return st.activeEmail === null ? st : {...st, activeEmail: null}
+}
+
 // Plan for "Remove from this device". `revokeToken` is the token to log out on the server (null when it is already
 // dead or the account is unknown). `nextActive` is a suggestion only; the caller decides whether to switch.
 export function removeAccount(state, email) {
@@ -251,4 +257,19 @@ export function saveAccounts(state, {local, session} = {}) {
     writeJson(local, ACCOUNTS_KEY, parts.persistent.items.length || parts.persistent.activeEmail ? parts.persistent : null, errors, 'local')
     writeJson(session, ACCOUNTS_SESSION_KEY, parts.session.items.length ? parts.session : null, errors, 'session')
     return {errors}
+}
+
+// The raw "who is active" pointer stored in localStorage, WITHOUT checking it against the items of this tab.
+// Needed for tab consistency: another tab may have switched to an account that lives only in ITS sessionStorage,
+// which sanitizeState() would turn into null here. Returns '' when unknown/corrupt.
+export function readStoredActive({local} = {}) {
+    try {
+        if (!local || typeof local.getItem !== 'function') return ''
+        const raw = local.getItem(ACCOUNTS_KEY)
+        if (raw == null) return ''
+        const obj = JSON.parse(raw)
+        return obj && typeof obj === 'object' ? normalizeEmail(obj.activeEmail) : ''
+    } catch (e) {
+        return ''
+    }
 }

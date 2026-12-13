@@ -19,6 +19,8 @@
     </el-container>
   </el-container>
   <writer ref="writerRef" />
+  <StaleBanner />
+  <AddAccount />
 </template>
 
 <script setup>
@@ -28,6 +30,9 @@ import Main from '@/layout/main/index.vue'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import {useUiStore} from "@/store/ui.js";
 import writer from '@/layout/write/index.vue'
+import StaleBanner from '@/components/stale-banner/index.vue'
+import AddAccount from '@/components/add-account/index.vue'
+import {startWatching, stopWatching} from '@/utils/use-accounts.js'
 
 const uiStore = useUiStore();
 const writerRef = ref({})
@@ -42,10 +47,12 @@ onMounted(() => {
 
   window.addEventListener('resize', handleResize)
   handleResize()
+  startWatching()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize)
+  stopWatching()
 })
 </script>
 

@@ -87,6 +87,7 @@
 <script setup>
 import {reactive, ref, defineOptions} from 'vue'
 import {resetPassword, userDelete} from "@/request/my.js";
+import {emitSessionEnded} from "@/utils/auth-events.js";
 import {useUserStore} from "@/store/user.js";
 import router from "@/router/index.js";
 import {accountSetName} from "@/request/account.js";
@@ -174,6 +175,7 @@ const deleteConfirm = () => {
     type: 'warning'
   }).then(() => {
     userDelete().then(() => {
+      emitSessionEnded('deleted');
       localStorage.removeItem('token');
       router.replace('/login');
       ElMessage({

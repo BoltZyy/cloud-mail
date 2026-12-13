@@ -505,6 +505,13 @@ async function saveToken(token) {
   accountStore.currentAccountId = user.account.accountId;
   accountStore.currentAccount = user.account;
   userStore.user = user;
+  try {
+    // multi-account bookkeeping must never block signing in
+    const {syncCurrentAccount} = await import("@/utils/use-accounts.js");
+    await syncCurrentAccount(user);
+  } catch (e) {
+    console.error(e);
+  }
   const routers = permsToRouter(user.permKeys);
   routers.forEach(routerData => {
     router.addRoute('layout', routerData);

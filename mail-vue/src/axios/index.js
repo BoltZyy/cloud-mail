@@ -2,6 +2,7 @@ import axios from "axios";
 import router from "@/router";
 import i18n from "@/i18n/index.js";
 import {useSettingStore} from "@/store/setting.js";
+import {emitSessionEnded} from "@/utils/auth-events.js";
 
 let http = axios.create({
     baseURL: import.meta.env.VITE_BASE_URL
@@ -9,7 +10,8 @@ let http = axios.create({
 
 http.interceptors.request.use(config => {
     const { lang } = useSettingStore();
-    config.headers.Authorization = `${localStorage.getItem('token')}`
+    // `authToken` = a request made on behalf of another stored account (multi-account); normal requests use the active token
+    config.headers.Authorization = `${config.authToken || localStorage.getItem('token')}`
     config.headers['accept-language'] = lang
     return config
 })
@@ -33,8 +35,11 @@ http.interceptors.response.use((res) => {
                     grouping: true,
                     repeatNum: -4,
                 })
-                localStorage.removeItem('token')
-                router.replace('/login')
+                if (!res.config.authToken) {
+                    emitSessionEnded('unauthorized')
+                    localStorage.removeItem('token')
+                    router.replace('/login')
+                }
                 reject(data)
             } else if (data.code === 403) {
                 ElMessage({

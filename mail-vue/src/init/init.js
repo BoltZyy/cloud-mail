@@ -26,6 +26,12 @@ export async function init() {
     let setting = null;
 
     if (token) {
+        // start loading the multi-account module now so its 401 listener exists before the first response arrives
+        const accountsModule = import("@/utils/use-accounts.js").then(m => {
+            m.prepareAccounts();
+            return m;
+        }).catch(() => null);
+
         const userPromise = loginUserInfo().catch(e => {
             console.error(e);
             return null;
@@ -41,6 +47,13 @@ export async function init() {
             accountStore.currentAccountId = user.account.accountId;
             accountStore.currentAccount = user.account;
             userStore.user = user;
+
+            try {
+                const accounts = await accountsModule;
+                if (accounts) await accounts.syncCurrentAccount(user);
+            } catch (e) {
+                console.error(e);
+            }
 
             const routers = permsToRouter(user.permKeys);
             routers.forEach(routerData => {

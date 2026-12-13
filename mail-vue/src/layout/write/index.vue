@@ -183,6 +183,7 @@ import db from "@/db/db.js";
 import dayjs from "dayjs";
 import {useI18n} from "vue-i18n";
 import router from "@/router/index.js";
+import {emitSessionEnded} from "@/utils/auth-events.js";
 import {ElMessageBox} from "element-plus";
 
 defineExpose({
@@ -556,6 +557,7 @@ async function sendEmail() {
       position: 'bottom-right'
     })
     if (e.code === 401) {
+      emitSessionEnded('unauthorized');
       localStorage.removeItem('token');
       router.replace('/login');
     }
