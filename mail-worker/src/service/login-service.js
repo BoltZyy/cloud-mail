@@ -19,6 +19,7 @@ import dayjs from 'dayjs';
 import { toUtc } from '../utils/date-uitil';
 import { t } from '../i18n/i18n.js';
 import verifyRecordService from './verify-record-service';
+import userGuardUtils from '../utils/user-guard-utils';
 
 const loginService = {
 
@@ -39,6 +40,10 @@ const loginService = {
 
 		if (!verifyUtils.isEmail(email)) {
 			throw new BizError(t('notEmail'));
+		}
+
+		if (userGuardUtils.isReservedAdminEmail({ email, adminEmail: c.env.admin })) {
+			throw new BizError(t('adminEmailReserved'));
 		}
 
 		if (emailUtils.getName(email).length < minEmailPrefix) {

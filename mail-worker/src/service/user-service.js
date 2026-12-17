@@ -21,6 +21,7 @@ import oauthService from "./oauth-service";
 import settingService from './setting-service';
 import starService from './star-service';
 import userContext from '../security/user-context';
+import userGuardUtils from '../utils/user-guard-utils';
 
 const userService = {
 
@@ -289,6 +290,17 @@ const userService = {
 	async setStatus(c, params) {
 
 		const { status, userId } = params;
+
+		if (status === userConst.status.BAN) {
+			const target = await userService.selectById(c, userId);
+			const reason = userGuardUtils.banBlockReason({ actorId: userContext.getUserId(c), target, adminEmail: c.env.admin });
+			if (reason === 'self') {
+				throw new BizError(t('banSelf'));
+			}
+			if (reason === 'admin') {
+				throw new BizError(t('banAdmin'));
+			}
+		}
 
 		await orm(c)
 			.update(user)
