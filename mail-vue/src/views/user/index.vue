@@ -100,7 +100,7 @@
                   <el-dropdown-menu>
                     <el-dropdown-item @click="openSetPwd(props.row)" >{{ $t('chgPwd') }}</el-dropdown-item>
                     <el-dropdown-item @click="openSetType(props.row)" >{{ $t('perm') }}</el-dropdown-item>
-                    <template v-if="props.row.type !== 0">
+                    <template v-if="props.row.type !== 0 && !isSelfRow(props.row, userStore.user)">
                       <el-dropdown-item v-if="props.row.isDel !== 1" @click="setStatus(props.row)">
                         {{ setStatusName(props.row) }}
                       </el-dropdown-item>
@@ -333,7 +333,7 @@
               </div>
             </template>
           </el-dropdown-item>
-          <el-dropdown-item v-if="rightClickUser.type !== 0">
+          <el-dropdown-item v-if="rightClickUser.type !== 0 && !isSelfRow(rightClickUser, userStore.user)">
             <template #default>
               <div class="right-dropdown-item" v-if="rightClickUser.isDel !== 1" @click="setStatus(rightClickUser)" >
                 <Icon icon="ion:reload" v-if="rightClickUser.status" style="margin-left: 1px;margin-right: 1px" width="19" height="19" />
@@ -398,6 +398,7 @@ import {useSettingStore} from "@/store/setting.js";
 import {isEmail} from "@/utils/verify-utils.js";
 import {useRoleStore} from "@/store/role.js";
 import {useUserStore} from "@/store/user.js";
+import {isSelfRow, statusChangeBlock} from "@/perm/perm-logic.js";
 import {useI18n} from 'vue-i18n';
 
 defineOptions({
@@ -904,6 +905,16 @@ function restore(user) {
 }
 
 function setStatus(user) {
+  // banning yourself (or the root admin) signs every session out at once and you can never log in again
+  const block = statusChangeBlock(user, userStore.user)
+  if (block) {
+    ElMessage({
+      message: t(block === 'self' ? 'banSelfBlocked' : 'banAdminBlocked'),
+      type: "warning",
+      plain: true
+    })
+    return
+  }
   httpSetStatus(user);
 }
 

@@ -2,6 +2,9 @@ import {createRouter, createWebHistory} from 'vue-router'
 import NProgress from 'nprogress';
 import {useUiStore} from "@/store/ui.js";
 import {useSettingStore} from "@/store/setting.js";
+import {useUserStore} from "@/store/user.js";
+import {routeAllowed} from "@/perm/perm-logic.js";
+import {removePermRoutes} from "@/perm/perm.js";
 import {cvtR2Url} from "@/utils/convert.js";
 import {shouldClearOnNavigation} from "@/utils/session-cleanup.js";
 import {clearSessionCache} from "@/utils/clear-session-cache.js";
@@ -183,6 +186,14 @@ function loadBackground(next) {
 
 }
 
+// Defence in depth: a route registered for a permission is only reachable while the signed-in user holds it
+// (the server still answers 403 to the data requests; this stops the page itself from opening).
+router.beforeEach((to) => {
+    if (!to.meta || !to.meta.perm) return true
+    const user = useUserStore().user
+    return routeAllowed(to.meta.perm, user && user.permKeys) ? true : {path: '/inbox', replace: true}
+})
+
 router.afterEach((to) => {
 
     clearTimeout(timer)
@@ -217,6 +228,7 @@ router.afterEach((to, from, failure) => {
         failed: !!failure,
     })) {
         clearSessionCache()
+        removePermRoutes(router)
     }
 })
 

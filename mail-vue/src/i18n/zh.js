@@ -456,5 +456,7 @@ const zh = {
     accountsStaleBlocked: '请先刷新此标签页。',
     accountsReload: '刷新',
     accountsStorageWarning: '无法在此浏览器中保存账号列表。',
+    banSelfBlocked: '不能封禁自己的账号。',
+    banAdminBlocked: '管理员账号不能被封禁。',
 }
 export default zh

@@ -456,6 +456,8 @@ const en = {
     accountsStaleBlocked: 'Reload this tab first.',
     accountsReload: 'Reload',
     accountsStorageWarning: 'The account list could not be saved in this browser.',
+    banSelfBlocked: 'You can\'t ban your own account.',
+    banAdminBlocked: 'The administrator account can\'t be banned.',
 }
 
 export default en
