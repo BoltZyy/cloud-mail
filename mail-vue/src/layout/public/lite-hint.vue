@@ -78,13 +78,18 @@ const {phase, visible, debugLines, accept, snooze, never, undo, adjust} = useLit
 
 .lh-primary {
   border-color: transparent;
-  background: var(--pub-accent);
-  color: var(--pub-accent-text);
+  background: var(--pub-btn);
+  color: var(--pub-btn-text);
 }
 
 .lh-primary:hover {
-  background: var(--pub-accent);
+  background: var(--pub-btn-hover);
   filter: brightness(1.05);
+}
+
+/* the dark hover colour is an exact palette value, so no extra brightness boost there */
+.dark .lh-primary:hover {
+  filter: none;
 }
 
 .lh-link {

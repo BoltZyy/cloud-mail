@@ -69,8 +69,8 @@ const brand = useBrandName()
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: var(--pub-accent);
-  color: var(--pub-accent-text);
+  background: var(--pub-btn);
+  color: var(--pub-btn-text);
 }
 
 .hero-title {
