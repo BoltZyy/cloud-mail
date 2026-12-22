@@ -20,6 +20,7 @@ import { toUtc } from '../utils/date-uitil';
 import { t } from '../i18n/i18n.js';
 import verifyRecordService from './verify-record-service';
 import userGuardUtils from '../utils/user-guard-utils';
+import sessionUtils from '../utils/session-utils';
 
 const loginService = {
 
@@ -294,8 +295,10 @@ const loginService = {
 	async logout(c, userId) {
 		const token = await userContext.getToken(c);
 		const authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userId, { type: 'json' });
-		const index = authInfo.tokens.findIndex(item => item === token);
-		authInfo.tokens.splice(index, 1);
+		// Already gone (parallel logout, ban, expiry): do nothing. splice(-1, 1) used to drop another device's session here.
+		const tokens = sessionUtils.withoutToken(authInfo?.tokens, token);
+		if (!tokens) return;
+		authInfo.tokens = tokens;
 		await c.env.kv.put(KvConst.AUTH_INFO + userId, JSON.stringify(authInfo), { expirationTtl: constant.TOKEN_EXPIRE });
 	}
 
