@@ -1,4 +1,13 @@
 import { defineStore } from 'pinia'
+import { readThemePref, resolveDark } from '@/utils/theme-pref.js'
+
+const safeStorage = () => {
+    try {
+        return window.localStorage
+    } catch (e) {
+        return null
+    }
+}
 
 export const useUiStore = defineStore('ui', {
     state: () => ({
@@ -10,7 +19,8 @@ export const useUiStore = defineStore('ui', {
         changePreview: 0,
         previewData: {},
         key: 0,
-        dark: false,
+        // dark unless the user explicitly chose the light theme (key 'theme-pref'); index.html applies the same rule pre-paint
+        dark: resolveDark(readThemePref(safeStorage())),
         asideCount: {
             email: 0,
             send: 0,
@@ -27,6 +37,8 @@ export const useUiStore = defineStore('ui', {
         }
     },
     persist: {
-        pick: ['accountShow','dark'],
+        // new key on purpose: the old 'ui' key also held an implicit dark: false that must not override the new default
+        key: 'ui-state',
+        pick: ['accountShow'],
     },
 })

@@ -131,7 +131,7 @@ const brand = useBrandName()
   align-items: center;
   justify-content: center;
   border: 1px solid var(--pub-border);
-  background: var(--pub-surface);
+  background: var(--pub-card);
   box-shadow: var(--pub-shadow);
   color: var(--pub-accent);
   transform: translate(0, 10px);

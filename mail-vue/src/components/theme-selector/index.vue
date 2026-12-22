@@ -28,6 +28,7 @@
 import {useId} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useUiStore} from '@/store/ui.js'
+import {saveThemePref} from '@/utils/theme-pref.js'
 
 const {t} = useI18n()
 const uiStore = useUiStore()
@@ -48,6 +49,7 @@ function changeDark(nextIsDark) {
     nextIsDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#191A23' : '#F1F1F1')
   )
   uiStore.dark = nextIsDark
+  saveThemePref(window.localStorage, nextIsDark)
 }
 </script>
 

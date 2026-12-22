@@ -38,6 +38,8 @@ import LiteHint from '@/layout/public/lite-hint.vue'
   --pub-btn-text: #FFFFFF;
   --pub-border: rgba(30, 29, 36, 0.1);
   --pub-glow: rgba(100, 84, 200, 0.1);
+  --pub-page-grad: none;
+  --pub-card: var(--pub-surface);
   --pub-shadow: 0 1px 2px rgba(30, 29, 36, 0.05), 0 6px 18px rgba(30, 29, 36, 0.06);
   --pub-note-bg: #FFFDF8;
   --pub-note-border: rgba(30, 29, 36, 0.12);
@@ -46,7 +48,8 @@ import LiteHint from '@/layout/public/lite-hint.vue'
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
-  background: var(--pub-bg);
+  background-color: var(--pub-bg);
+  background-image: var(--pub-page-grad);
   color: var(--pub-text);
   font-size: 16px;
   line-height: 1.6;
@@ -71,13 +74,17 @@ import LiteHint from '@/layout/public/lite-hint.vue'
   --pub-btn: #0051C3;
   --pub-btn-hover: #0A62DF;
   --pub-btn-text: #FFFFFF;
-  --pub-glow: rgba(242, 243, 245, 0.035);
+  /* a little depth: the page fades from a slightly lifted charcoal (still darker than the cards) into the base colour,
+     with one soft blue glow at the top; cards get a faint top light. Static, no animation. */
+  --pub-glow: rgba(59, 130, 246, 0.09);
+  --pub-page-grad: linear-gradient(180deg, #1C1D21 0px, #161618 640px);
+  --pub-card: linear-gradient(180deg, #242529 0%, #202124 60%);
   --pub-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35);
   --pub-note-bg: #1B1C1F;
   --pub-note-border: rgba(242, 243, 245, 0.12);
 }
 
-/* One soft glow behind the top of the page. No other page-level gradients. */
+/* One soft glow behind the top of the page. The only other page-level gradient is --pub-page-grad (dark theme only). */
 .pub::before {
   content: "";
   position: absolute;
