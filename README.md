@@ -162,3 +162,6 @@ The Worker configuration uses Cloudflare bindings for D1, KV, R2, Workers AI, st
 ## License
 
 This project is distributed under the [MIT License](LICENSE).
+
+
+**Keep in mind, the current addition or new features are all vibecoded, expect bugs.**
