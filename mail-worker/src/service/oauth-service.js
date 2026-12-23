@@ -7,26 +7,56 @@ import loginService from "./login-service";
 import cryptoUtils from "../utils/crypto-utils";
 import settingService from "./setting-service";
 import {t} from '../i18n/i18n';
+import jwtUtils from '../utils/jwt-utils';
+import oauthBindUtils from '../utils/oauth-bind-utils';
 
 const oauthService = {
 
 	async bindUser(c, params) {
 
-		const { email, oauthUserId, code } = params;
+		const { email, bindTicket, code } = params;
 
-		const oauthRow = await this.getById(c, oauthUserId);
+		// The ticket (signed, 10 minutes) is the proof that this browser just finished an OAuth login.
+		// A bare oauthUserId is not accepted: it is a public number (GitHub / LinuxDo ids).
+		const payload = typeof bindTicket === 'string' && bindTicket ? await jwtUtils.verifyToken(c, bindTicket) : null;
+		const oauthId = oauthBindUtils.oauthIdFromPayload(payload);
 
-		let userRow = await userService.selectByIdIncludeDel(c, oauthRow.userId);
+		if (!oauthId) {
+			throw new BizError(t('oauthBindExpired'));
+		}
 
-		if (userRow) {
+		const oauthRow = await this.getByOauthId(c, oauthId);
+
+		if (!oauthRow) {
+			throw new BizError(t('oauthBindExpired'));
+		}
+
+		const switchKey = oauthBindUtils.switchKeyOf(oauthRow.platform);
+
+		if (!switchKey) {
+			throw new BizError(t('oauthBindExpired'));
+		}
+
+		this.assertEnabled(await settingService.query(c), switchKey);
+
+		if (oauthRow.userId) {
 			throw new BizError('用户已绑定有邮箱')
 		}
 
 		await loginService.register(c, { email, password: cryptoUtils.genRandomPwd(), code }, true);
 
-		userRow = await userService.selectByEmail(c, email);
+		const userRow = await userService.selectByEmail(c, email);
 
-		orm(c).update(oauth).set({ userId: userRow.userId }).where(eq(oauth.oauthUserId, oauthUserId)).run();
+		// Claim the row only while it is still unbound, and wait for it: if another request bound it first,
+		// no token is issued.
+		const claim = await c.env.db.prepare(`UPDATE oauth SET user_id = ? WHERE oauth_id = ? AND user_id = 0`)
+			.bind(userRow.userId, oauthRow.oauthId)
+			.run();
+
+		if (!claim?.meta?.changes) {
+			throw new BizError(t('oauthBindExpired'));
+		}
+
 		const jwtToken = await loginService.login(c, { email, password: null }, true);
 
 		return { userInfo: oauthRow, token: jwtToken}
@@ -185,7 +215,11 @@ const oauthService = {
 		const userRow = await userService.selectByIdIncludeDel(c, oauthRow.userId);
 
 		if (!userRow) {
-			return { userInfo: oauthRow, token: null };
+			// Unbound: the ticket lets the browser finish the email binding (see bindUser).
+			const bindTicket = oauthRow.userId === 0
+				? await jwtUtils.generateToken(c, oauthBindUtils.ticketPayload(oauthRow.oauthId), oauthBindUtils.TICKET_TTL_SECONDS)
+				: null;
+			return { userInfo: oauthRow, token: null, bindTicket };
 		}
 
 		const JwtToken = await loginService.login(c, { email: userRow.email, password: null }, true);
@@ -212,6 +246,10 @@ const oauthService = {
 
 	async getById(c, oauthUserId) {
 		return await orm(c).select().from(oauth).where(eq(oauth.oauthUserId, oauthUserId)).get();
+	},
+
+	async getByOauthId(c, oauthId) {
+		return await orm(c).select().from(oauth).where(eq(oauth.oauthId, oauthId)).get();
 	},
 
 	async deleteByUserId(c, userId) {
