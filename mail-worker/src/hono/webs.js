@@ -20,4 +20,5 @@ import '../api/reg-key-api'
 import '../api/public-api'
 import '../api/telegram-api'
 import '../api/oauth-api'
+import '../api/zz-temp-bench-api' // TEMPORARY, remove after PBKDF2 measurement
 export default app;
