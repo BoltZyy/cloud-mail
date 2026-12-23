@@ -261,6 +261,11 @@ const loginService = {
 			throw new BizError(t('IncorrectPwd'));
 		}
 
+		// Verified with a real password (not the OAuth path): move a legacy hash to the new format.
+		if (!noVerifyPwd) {
+			await cryptoUtils.upgradeLegacyPassword(c, userRow, password);
+		}
+
 		const uuid = uuidv4();
 		const jwt = await JwtUtils.generateToken(c,{ userId: userRow.userId, token: uuid, gen: constant.AUTH_GEN });
 
