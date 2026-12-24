@@ -31,8 +31,15 @@ import LiteHint from '@/layout/public/lite-hint.vue'
   --pub-accent: #6454C8;
   --pub-accent-text: #FFFFFF;
   --pub-accent-soft: #ECE9FA;
+  --pub-ghost: #FFFFFF;
+  --pub-dim: #66657A;
+  --pub-btn: #6454C8;
+  --pub-btn-hover: #6454C8;
+  --pub-btn-text: #FFFFFF;
   --pub-border: rgba(30, 29, 36, 0.1);
   --pub-glow: rgba(100, 84, 200, 0.1);
+  --pub-page-grad: none;
+  --pub-card: var(--pub-surface);
   --pub-shadow: 0 1px 2px rgba(30, 29, 36, 0.05), 0 6px 18px rgba(30, 29, 36, 0.06);
   --pub-note-bg: #FFFDF8;
   --pub-note-border: rgba(30, 29, 36, 0.12);
@@ -41,7 +48,8 @@ import LiteHint from '@/layout/public/lite-hint.vue'
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
-  background: var(--pub-bg);
+  background-color: var(--pub-bg);
+  background-image: var(--pub-page-grad);
   color: var(--pub-text);
   font-size: 16px;
   line-height: 1.6;
@@ -50,22 +58,33 @@ import LiteHint from '@/layout/public/lite-hint.vue'
 
 .dark .pub {
   /* dark: near-black, charcoal surfaces, soft white, restrained lavender */
-  --pub-bg: #0E0E12;
-  --pub-surface: #18181F;
-  --pub-surface-2: #22222B;
-  --pub-text: #EDEBF5;
-  --pub-muted: #A3A1B5;
-  --pub-accent: #A99CF0;
-  --pub-accent-text: #14122E;
-  --pub-accent-soft: rgba(169, 156, 240, 0.14);
-  --pub-border: rgba(237, 235, 245, 0.1);
-  --pub-glow: rgba(169, 156, 240, 0.08);
+  /* layered charcoal: page < card < elevated (hover, active item, floating dock); ghost = secondary button */
+  --pub-bg: #161618;
+  --pub-surface: #202124;
+  --pub-surface-2: #2B2D31;
+  --pub-ghost: #26272B;
+  --pub-border: #313338;
+  --pub-text: #F2F3F5;
+  --pub-muted: #B5BAC1;
+  --pub-dim: #80848E;
+  /* accent = links, sub-headings, focus ring, small accents; --pub-btn* = filled primary buttons */
+  --pub-accent: #3B82F6;
+  --pub-accent-text: #FFFFFF;
+  --pub-accent-soft: rgba(59, 130, 246, 0.14);
+  --pub-btn: #0051C3;
+  --pub-btn-hover: #0A62DF;
+  --pub-btn-text: #FFFFFF;
+  /* a little depth: the page fades from a slightly lifted charcoal (still darker than the cards) into the base colour,
+     with one soft blue glow at the top; cards get a faint top light. Static, no animation. */
+  --pub-glow: rgba(59, 130, 246, 0.09);
+  --pub-page-grad: linear-gradient(180deg, #1C1D21 0px, #161618 640px);
+  --pub-card: linear-gradient(180deg, #242529 0%, #202124 60%);
   --pub-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35);
-  --pub-note-bg: #1C1B22;
-  --pub-note-border: rgba(237, 235, 245, 0.12);
+  --pub-note-bg: #1B1C1F;
+  --pub-note-border: rgba(242, 243, 245, 0.12);
 }
 
-/* One soft glow behind the top of the page. No other page-level gradients. */
+/* One soft glow behind the top of the page. The only other page-level gradient is --pub-page-grad (dark theme only). */
 .pub::before {
   content: "";
   position: absolute;
@@ -166,8 +185,12 @@ import LiteHint from '@/layout/public/lite-hint.vue'
 }
 
 .pub-pill-primary {
-  background: var(--pub-accent);
-  color: var(--pub-accent-text) !important;
+  background: var(--pub-btn);
+  color: var(--pub-btn-text) !important;
+}
+
+.pub-pill-primary:hover {
+  background: var(--pub-btn-hover);
 }
 
 /* Secondary buttons: controlled radius, not a pill */
@@ -183,7 +206,7 @@ import LiteHint from '@/layout/public/lite-hint.vue'
   padding: 0 18px;
   border: 1px solid var(--pub-border);
   border-radius: 12px;
-  background: var(--pub-surface);
+  background: var(--pub-ghost);
   color: var(--pub-text);
   font-size: 15px;
   font-weight: 600;

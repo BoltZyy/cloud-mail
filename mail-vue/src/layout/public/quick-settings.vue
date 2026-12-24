@@ -271,8 +271,8 @@ onBeforeUnmount(() => {
 }
 
 .qs-switch:checked {
-  background: var(--pub-accent);
-  border-color: var(--pub-accent);
+  background: var(--pub-btn);
+  border-color: var(--pub-btn);
 }
 
 .qs-switch:checked::before {

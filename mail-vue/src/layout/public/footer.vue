@@ -80,7 +80,7 @@ const year = new Date().getFullYear()
 .pub-footer-copy {
   margin-top: 28px;
   font-size: 13px;
-  color: var(--pub-muted);
+  color: var(--pub-dim);
 }
 
 @media (max-width: 760px) {

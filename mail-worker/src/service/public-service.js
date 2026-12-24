@@ -136,14 +136,18 @@ const publicService = {
 				type = roleRow ? roleRow.roleId : type;
 			}
 
-			const userSql = `INSERT INTO user (email, password, salt, type, os, browser, active_ip, create_ip, device, active_time, create_time)
-			VALUES ('${email}', '${hash}', '${salt}', '${type}', '${os}', '${browser}', '${activeIp}', '${activeIp}', '${device}', '${activeTime}', '${activeTime}')`
+			// Values are bound, never concatenated. String() keeps what the old '${value}' literals stored
+			// (D1 rejects undefined as a bound value).
+			const userStmt = c.env.db.prepare(`INSERT INTO user (email, password, salt, type, os, browser, active_ip, create_ip, device, active_time, create_time)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+				.bind(...[email, hash, salt, type, os, browser, activeIp, activeIp, device, activeTime, activeTime].map(String));
 
-			const accountSql = `INSERT INTO account (email, name, user_id)
-			VALUES ('${email}', '${emailUtils.getName(email)}', 0);`;
+			const accountStmt = c.env.db.prepare(`INSERT INTO account (email, name, user_id)
+			VALUES (?, ?, 0)`)
+				.bind(...[email, emailUtils.getName(email)].map(String));
 
-			userList.push(c.env.db.prepare(userSql));
-			userList.push(c.env.db.prepare(accountSql));
+			userList.push(userStmt);
+			userList.push(accountStmt);
 
 		}
 

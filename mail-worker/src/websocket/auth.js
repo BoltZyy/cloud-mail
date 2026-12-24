@@ -1,9 +1,9 @@
 import jwtUtils from '../utils/jwt-utils';
 import constant from '../const/constant';
-import KvConst from '../const/kv-const';
+import sessionService from '../service/session-service';
 import permService from '../service/perm-service';
 
-// 校验握手 token（query 或 Authorization），确认会话仍在 KV 中。
+// 校验握手 token（query 或 Authorization），确认会话在 D1 中仍然有效（与 HTTP 中间件同一套规则）。
 export async function getWsUser(env, token) {
 	if (!token) {
 		return null;
@@ -19,12 +19,8 @@ export async function getWsUser(env, token) {
 		return null;
 	}
 
-	const authInfo = await env.kv.get(KvConst.AUTH_INFO + userId, { type: 'json' });
-	if (!authInfo?.tokens?.includes(sessionToken)) {
-		return null;
-	}
-
-	return authInfo.user;
+	const session = await sessionService.authenticate({ env }, userId, sessionToken);
+	return session ? session.user : null;
 }
 
 // 全部邮件通道：管理员或具备 all-email:query 的用户才能订阅。

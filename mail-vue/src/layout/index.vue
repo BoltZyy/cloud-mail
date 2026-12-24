@@ -19,6 +19,8 @@
     </el-container>
   </el-container>
   <writer ref="writerRef" />
+  <StaleBanner />
+  <AddAccount />
 </template>
 
 <script setup>
@@ -28,8 +30,15 @@ import Main from '@/layout/main/index.vue'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import {useUiStore} from "@/store/ui.js";
 import writer from '@/layout/write/index.vue'
+import StaleBanner from '@/components/stale-banner/index.vue'
+import AddAccount from '@/components/add-account/index.vue'
+import {prepareAccounts, startWatching, stopWatching} from '@/utils/use-accounts.js'
+import {useUserStore} from '@/store/user.js'
 
 const uiStore = useUiStore();
+const userStore = useUserStore();
+// register the 401 listener and record the running session's account before any child makes its first request
+prepareAccounts(userStore.user)
 const writerRef = ref({})
 const isMobile = ref(window.innerWidth < 1025)
 const handleResize = () => {
@@ -42,10 +51,12 @@ onMounted(() => {
 
   window.addEventListener('resize', handleResize)
   handleResize()
+  startWatching()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize)
+  stopWatching()
 })
 </script>
 

@@ -71,7 +71,7 @@ const items = [
   padding: 18px;
   border: 1px solid var(--pub-border);
   border-radius: 20px;
-  background: var(--pub-surface);
+  background: var(--pub-card);
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 

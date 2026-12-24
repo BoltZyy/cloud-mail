@@ -168,8 +168,8 @@ const dockHidden = useKeyboardOpen()
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: var(--pub-accent);
-  color: var(--pub-accent-text);
+  background: var(--pub-btn);
+  color: var(--pub-btn-text);
 }
 
 .pub-nav-actions {

@@ -24,9 +24,34 @@ const dbInit = {
 		await this.v3_4DB(c);
 		await this.v3_5DB(c);
 		await this.v3_6DB(c);
+		await this.v3_7DB(c);
 		await userService.initAdmin(c);
 		await settingService.refresh(c);
 		return c.text('success');
+	},
+
+	// Session table (Phase 1, additive: nothing reads it yet). Safe to run again.
+	// Times are unix seconds. token_hash is the SHA-256 (hex) of the session uuid, never the uuid itself.
+	async v3_7DB(c) {
+		await c.env.db.batch([
+			c.env.db.prepare(`CREATE TABLE IF NOT EXISTS auth_session (
+				token_hash TEXT PRIMARY KEY NOT NULL,
+				user_id INTEGER NOT NULL,
+				epoch INTEGER NOT NULL,
+				created_at INTEGER NOT NULL,
+				expires_at INTEGER NOT NULL,
+				revoked_at INTEGER
+			)`),
+			c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_auth_session_user ON auth_session(user_id, created_at)`),
+			c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_auth_session_expires ON auth_session(expires_at)`)
+		]);
+
+		try {
+			await c.env.db.prepare(`ALTER TABLE user ADD COLUMN session_epoch INTEGER NOT NULL DEFAULT 0`).run();
+		} catch (e) {
+			// Only "already added" is expected. Anything else must fail /init instead of reporting success.
+			if (!/duplicate column/i.test(e.message)) throw e;
+		}
 	},
 
 	async v3_6DB(c) {

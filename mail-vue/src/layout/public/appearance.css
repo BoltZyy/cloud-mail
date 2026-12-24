@@ -70,14 +70,15 @@
 
 /* theme palette (dark) */
 .dark {
-  --glass-base-rgb: 24 24 31;
-  --glass-tint-rgb: 169 156 240;
-  --glass-edge-rgb: 237 235 245;
+  --glass-base-rgb: 43 45 49;      /* #2B2D31: the elevated charcoal (dock, bars, sheets) */
+  --glass-tint-rgb: 59 130 246;    /* #3B82F6 */
+  --glass-edge-rgb: 242 243 245;   /* #F2F3F5 */
+  --glass-lens-rgb: 242 243 245;   /* active-tab capsule: a neutral lift, not a colour */
   --glass-shadow-rgb: 0 0 0;
   --glass-shadow-alpha: 0.5;
   --glass-highlight-k: 1.6;
   --glass-sheen-k: 0.9;
-  --glass-lens-alpha: 0.22;
+  --glass-lens-alpha: 0.07;       /* keeps the blue active icon >= 3:1 on the capsule */
 }
 
 /*

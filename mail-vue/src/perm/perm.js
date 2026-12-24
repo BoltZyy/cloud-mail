@@ -1,4 +1,5 @@
 import {useUserStore} from "@/store/user.js";
+import {permRouteNames, removeRoutesByName, withPerm} from "./perm-logic.js";
 
 export default {
     mounted(el, binding) {
@@ -30,10 +31,16 @@ export function permsToRouter(permKeys) {
     const routerList = []
     Object.keys(routers).forEach(perm => {
         if (permKeys.includes(perm) || permKeys.includes('*')) {
-            routerList.push(...routers[perm])
+            routerList.push(...routers[perm].map(r => withPerm(r, perm)))
         }
     })
     return routerList;
+}
+
+// Dynamic routes are added to the router at login and used to stay registered after a logout, so the next account
+// signed in on the same page still had them. Called when the session ends.
+export function removePermRoutes(router) {
+    return removeRoutesByName(router, permRouteNames(routers))
 }
 
 const routers = {

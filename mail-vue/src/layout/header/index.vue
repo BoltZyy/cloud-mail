@@ -88,6 +88,7 @@
                 </div>
               </div>
             </div>
+            <account-switcher @close="userDropdownRef?.handleClose()" />
             <div class="logout">
               <el-button type="primary" :loading="logoutLoading" @click="clickLogout">{{ $t('logOut') }}</el-button>
             </div>
@@ -115,6 +116,8 @@ import emailSearch from '@/components/email-search/index.vue'
 import allEmailSearch from '@/components/all-email-search/index.vue'
 import {useEmailStore} from '@/store/email.js'
 import {useSendStore} from '@/store/send.js'
+import {emitSessionEnded} from '@/utils/auth-events.js'
+import accountSwitcher from '@/layout/header/account-switcher.vue'
 
 const {t} = useI18n();
 const route = useRoute();
@@ -254,6 +257,7 @@ function changeAside() {
 function clickLogout() {
   logoutLoading.value = true
   logout().then(() => {
+    emitSessionEnded('logout')
     localStorage.removeItem("token")
     router.replace('/login')
   }).finally(() => {
