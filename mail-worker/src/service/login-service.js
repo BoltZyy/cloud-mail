@@ -21,6 +21,7 @@ import { t } from '../i18n/i18n.js';
 import verifyRecordService from './verify-record-service';
 import userGuardUtils from '../utils/user-guard-utils';
 import sessionUtils from '../utils/session-utils';
+import sessionService from './session-service';
 
 const loginService = {
 
@@ -257,6 +258,9 @@ const loginService = {
 			throw new BizError(t('isBanUser'));
 		}
 
+		// Read before the password check: a ban or password change during this login makes create() fail.
+		const sessionEpoch = await sessionService.currentEpoch(c, userRow.userId);
+
 		if (!await cryptoUtils.verifyPassword(password, userRow.salt, userRow.password) && !noVerifyPwd) {
 			throw new BizError(t('IncorrectPwd'));
 		}
@@ -269,36 +273,18 @@ const loginService = {
 		const uuid = uuidv4();
 		const jwt = await JwtUtils.generateToken(c,{ userId: userRow.userId, token: uuid, gen: constant.AUTH_GEN });
 
-		let authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userRow.userId, { type: 'json' });
-
-		if (authInfo && (authInfo.user.email === userRow.email)) {
-
-			if (authInfo.tokens.length > 10) {
-				authInfo.tokens.shift();
-			}
-
-			authInfo.tokens.push(uuid);
-
-		} else {
-
-			authInfo = {
-				tokens: [],
-				user: userRow,
-				refreshTime: dayjs().toISOString()
-			};
-
-			authInfo.tokens.push(uuid);
-
-		}
-
 		await userService.updateUserInfo(c, userRow.userId);
 
-		await c.env.kv.put(KvConst.AUTH_INFO + userRow.userId, JSON.stringify(authInfo), { expirationTtl: constant.TOKEN_EXPIRE });
+		await sessionService.create(c, userRow.userId, uuid, sessionEpoch);
+
 		return jwt;
 	},
 
 	async logout(c, userId) {
 		const token = await userContext.getToken(c);
+		await sessionService.revoke(c, userId, token);
+
+		// Legacy list (sessions created before the D1 table): same safe removal as before, until it expires.
 		const authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userId, { type: 'json' });
 		// Already gone (parallel logout, ban, expiry): do nothing. splice(-1, 1) used to drop another device's session here.
 		const tokens = sessionUtils.withoutToken(authInfo?.tokens, token);

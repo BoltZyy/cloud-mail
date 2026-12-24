@@ -22,6 +22,7 @@ import settingService from './setting-service';
 import starService from './star-service';
 import userContext from '../security/user-context';
 import userGuardUtils from '../utils/user-guard-utils';
+import sessionService from './session-service';
 
 const userService = {
 
@@ -74,12 +75,7 @@ const userService = {
 		}
 
 		const sessionToken = await userContext.getToken(c);
-		const authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userId, { type: 'json' });
-		if (!authInfo) {
-			return;
-		}
-		authInfo.tokens = sessionToken ? [sessionToken] : [];
-		await c.env.kv.put(KvConst.AUTH_INFO + userId, JSON.stringify(authInfo), { expirationTtl: constant.TOKEN_EXPIRE });
+		await sessionService.restampCurrent(c, userId, sessionToken);
 	},
 
 	selectByEmail(c, email) {
@@ -115,11 +111,11 @@ const userService = {
 		const { syncDelete } = await settingService.query(c);
 		if (syncDelete === settingConst.syncDelete.OPEN) {
 			await this.physicsDelete(c, { userIds: String(userId) });
-			await c.env.kv.delete(kvConst.AUTH_INFO + userId)
+			await sessionService.revokeAll(c, userId);
 			return;
 		}
 		await orm(c).update(user).set({ isDel: isDel.DELETE }).where(eq(user.userId, userId)).run();
-		await c.env.kv.delete(kvConst.AUTH_INFO + userId)
+		await sessionService.revokeAll(c, userId);
 	},
 
 	async physicsDelete(c, params) {
@@ -284,7 +280,7 @@ const userService = {
 
 		const { password, userId } = params;
 		await this.resetPassword(c, { password }, userId);
-		await c.env.kv.delete(KvConst.AUTH_INFO + userId);
+		await sessionService.revokeAll(c, userId);
 	},
 
 	async setStatus(c, params) {
@@ -309,7 +305,7 @@ const userService = {
 			.run();
 
 		if (status === userConst.status.BAN) {
-			await c.env.kv.delete(KvConst.AUTH_INFO + userId);
+			await sessionService.revokeAll(c, userId);
 		}
 	},
 

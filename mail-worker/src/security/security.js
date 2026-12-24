@@ -2,9 +2,9 @@ import BizError from '../error/biz-error';
 import constant from '../const/constant';
 import jwtUtils from '../utils/jwt-utils';
 import KvConst from '../const/kv-const';
-import dayjs from 'dayjs';
 import userService from '../service/user-service';
 import permService from '../service/perm-service';
+import sessionService from '../service/session-service';
 import { t } from '../i18n/i18n'
 import app from '../hono/hono';
 
@@ -121,15 +121,13 @@ app.use('*', async (c, next) => {
 	}
 
 	const { userId, token } = result;
-	const authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userId, { type: 'json' });
+	const session = await sessionService.authenticate(c, userId, token);
 
-	if (!authInfo) {
+	if (!session) {
 		throw new BizError(t('authExpired'), 401);
 	}
 
-	if (!authInfo.tokens.includes(token)) {
-		throw new BizError(t('authExpired'), 401);
-	}
+	const sessionUser = session.user;
 
 	const permIndex = requirePerms.findIndex(item => {
 		return path.startsWith(item);
@@ -137,7 +135,7 @@ app.use('*', async (c, next) => {
 
 	if (permIndex > -1) {
 
-		const permKeys = await permService.userPermKeys(c, authInfo.user.userId);
+		const permKeys = await permService.userPermKeys(c, sessionUser.userId);
 
 		const userPaths = permKeyToPaths(permKeys);
 
@@ -145,22 +143,18 @@ app.use('*', async (c, next) => {
 			return path.startsWith(item);
 		});
 
-		if (userPermIndex === -1 && authInfo.user.email !== c.env.admin) {
+		if (userPermIndex === -1 && sessionUser.email !== c.env.admin) {
 			throw new BizError(t('unauthorized'), 403);
 		}
 
 	}
 
-	const refreshTime = dayjs(authInfo.refreshTime).startOf('day');
-	const nowTime = dayjs().startOf('day')
-
-	if (!nowTime.isSame(refreshTime)) {
-		authInfo.refreshTime = dayjs().toISOString();
-		await userService.updateUserInfo(c, authInfo.user.userId);
-		await c.env.kv.put(KvConst.AUTH_INFO + userId, JSON.stringify(authInfo), { expirationTtl: constant.TOKEN_EXPIRE });
+	// Once a day per session (decided atomically in authenticate): refresh the user's activity info.
+	if (session.refreshed) {
+		await userService.updateUserInfo(c, sessionUser.userId);
 	}
 
-	c.set('user',authInfo.user)
+	c.set('user', sessionUser)
 
 	return await next();
 });
