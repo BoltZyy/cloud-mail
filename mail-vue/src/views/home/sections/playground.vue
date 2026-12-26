@@ -84,7 +84,7 @@ const items = [
   margin-bottom: 8px;
   border-radius: 14px;
   background: var(--pub-accent-soft);
-  color: var(--pub-accent);
+  color: var(--pub-accent-text);
   transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
@@ -97,7 +97,7 @@ const items = [
   margin-bottom: 10px;
   font-size: 14px;
   line-height: 1.45;
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
 }
 
 .tile:active {
@@ -112,7 +112,7 @@ const items = [
 @media (hover: hover) {
   .tile:hover {
     transform: translateY(-3px) rotate(-0.6deg);
-    border-color: var(--pub-accent);
+    border-color: var(--pub-accent-text);
   }
 
   .tile:nth-child(even):hover {

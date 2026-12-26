@@ -168,8 +168,8 @@ const dockHidden = useKeyboardOpen()
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: var(--pub-btn);
-  color: var(--pub-btn-text);
+  background: var(--pub-accent);
+  color: var(--pub-on-accent);
 }
 
 .pub-nav-actions {
@@ -182,7 +182,7 @@ const dockHidden = useKeyboardOpen()
 
 .pub-nav-qs[aria-expanded="true"],
 .pub-dock-action[aria-expanded="true"] {
-  color: var(--pub-accent);
+  color: var(--pub-accent-text);
 }
 
 .pub-nav-cta {

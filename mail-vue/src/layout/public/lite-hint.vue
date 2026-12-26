@@ -48,7 +48,7 @@ const {phase, visible, debugLines, accept, snooze, never, undo, adjust} = useLit
   padding: 14px 16px;
   border: 1px solid var(--pub-border);
   border-radius: 18px;
-  background: var(--pub-surface);
+  background: var(--pub-surface-card);
   box-shadow: var(--pub-shadow);
   color: var(--pub-text);
 }
@@ -78,12 +78,12 @@ const {phase, visible, debugLines, accept, snooze, never, undo, adjust} = useLit
 
 .lh-primary {
   border-color: transparent;
-  background: var(--pub-btn);
-  color: var(--pub-btn-text);
+  background: var(--pub-accent);
+  color: var(--pub-on-accent);
 }
 
 .lh-primary:hover {
-  background: var(--pub-btn-hover);
+  background: var(--pub-accent-hover);
   filter: brightness(1.05);
 }
 
@@ -98,7 +98,7 @@ const {phase, visible, debugLines, accept, snooze, never, undo, adjust} = useLit
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -121,7 +121,7 @@ const {phase, visible, debugLines, accept, snooze, never, undo, adjust} = useLit
   padding: 6px 8px;
   border: 1px solid var(--pub-border);
   border-radius: 8px;
-  background: var(--pub-surface);
+  background: var(--pub-surface-card);
   color: var(--pub-text);
   font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: pre-wrap;

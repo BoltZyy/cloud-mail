@@ -14,7 +14,7 @@ export function useTheme() {
         const isMobile = !window.matchMedia('(pointer: fine) and (hover: hover)').matches
         document.getElementById('theme-color-meta')?.setAttribute(
             'content',
-            next ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#FFFFFF' : '#F1F1F1')
+            next ? (isMobile ? '#090c0e' : '#050607') : (isMobile ? '#f2f6f8' : '#edf2f5')
         )
         uiStore.dark = next
         saveThemePref(window.localStorage, next)

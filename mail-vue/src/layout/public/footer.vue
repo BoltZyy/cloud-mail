@@ -52,7 +52,7 @@ const year = new Date().getFullYear()
 .pub-footer-tagline {
   margin-top: 4px;
   font-size: 14px;
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
 }
 
 .pub-footer-links {
@@ -68,7 +68,7 @@ const year = new Date().getFullYear()
   padding: 0 12px;
   border-radius: 999px;
   font-size: 14px;
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 

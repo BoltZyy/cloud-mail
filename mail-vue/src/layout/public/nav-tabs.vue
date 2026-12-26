@@ -107,7 +107,7 @@ onBeforeUnmount(() => observer && observer.disconnect())
   position: relative;
   display: flex;
   align-items: center;
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
   font-weight: 500;
   white-space: nowrap;
   transition: color 0.2s ease;
@@ -170,7 +170,7 @@ onBeforeUnmount(() => observer && observer.disconnect())
 }
 
 .tabs--bottom .tab.is-active .tab-icon {
-  color: var(--pub-accent);
+  color: var(--pub-accent-text);
 }
 
 .tab-label {

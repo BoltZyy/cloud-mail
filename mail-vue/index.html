@@ -17,7 +17,7 @@
     document.documentElement.classList.toggle('dark', isDark)
     const metaTag = document.getElementById('theme-color-meta');
     const isMobile =  !window.matchMedia("(pointer: fine) and (hover: hover)").matches;
-    metaTag.setAttribute('content', isDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#FFFFFF' : '#F1F1F1'));
+    metaTag.setAttribute('content', isDark ? (isMobile ? '#090c0e' : '#050607') : (isMobile ? '#f2f6f8' : '#edf2f5'));
   </script>
   <script>
     // Appearance preferences (glass tokens, reduce transparency) applied before first paint.
@@ -52,7 +52,10 @@
     background: #FFFFFF;
   }
   .dark {
-    background: #141414;
+    background: #090c0e;
+  }
+  .dark #loading-first {
+    background: #090c0e;
   }
   #loading-first {
     position: fixed;

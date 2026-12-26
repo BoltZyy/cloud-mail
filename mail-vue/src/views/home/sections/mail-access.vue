@@ -61,7 +61,7 @@ const items = [
 
 .row-text {
   margin-top: 4px;
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
 }
 
 @media (max-width: 820px) {

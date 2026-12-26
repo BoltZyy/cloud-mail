@@ -21,8 +21,8 @@ export default defineConfig(({mode}) => {
                 manifest: {
                     name: env.VITE_PWA_NAME,
                     short_name: env.VITE_PWA_NAME,
-                    background_color: '#141414',
-                    theme_color: '#141414',
+                    background_color: '#090c0e',
+                    theme_color: '#090c0e',
                     icons: [
                         {
                             src: 'mail-pwa.png',

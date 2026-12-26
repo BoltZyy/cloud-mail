@@ -32,9 +32,9 @@
 
   /* theme palette (light) */
   --glass-base-rgb: 255 255 255;
-  --glass-tint-rgb: 100 84 200;
-  --glass-edge-rgb: 30 29 36;
-  --glass-shadow-rgb: 30 29 36;
+  --glass-tint-rgb: 75 124 153;
+  --glass-edge-rgb: 15 23 28;
+  --glass-shadow-rgb: 15 23 28;
   --glass-highlight-rgb: 255 255 255;
   --glass-shadow-alpha: 0.12;   /* strength of the drop shadow at --glass-shadow: 1 */
   --glass-highlight-k: 4.5;     /* inner top highlight = border * k */
@@ -70,10 +70,10 @@
 
 /* theme palette (dark) */
 .dark {
-  --glass-base-rgb: 43 45 49;      /* #2B2D31: the elevated charcoal (dock, bars, sheets) */
-  --glass-tint-rgb: 59 130 246;    /* #3B82F6 */
-  --glass-edge-rgb: 242 243 245;   /* #F2F3F5 */
-  --glass-lens-rgb: 242 243 245;   /* active-tab capsule: a neutral lift, not a colour */
+  --glass-base-rgb: 18 22 25;      /* #121619: Frostfall elevated layer (dock, bars, sheets) */
+  --glass-tint-rgb: 191 230 245;   /* #BFE6F5: frost */
+  --glass-edge-rgb: 216 238 247;   /* #D8EEF7: frost edge */
+  --glass-lens-rgb: 216 238 247;   /* active-tab capsule: a cool lift, not a colour */
   --glass-shadow-rgb: 0 0 0;
   --glass-shadow-alpha: 0.5;
   --glass-highlight-k: 1.6;

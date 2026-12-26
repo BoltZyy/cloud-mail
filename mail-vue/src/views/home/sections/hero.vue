@@ -69,8 +69,8 @@ const brand = useBrandName()
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: var(--pub-btn);
-  color: var(--pub-btn-text);
+  background: var(--pub-accent);
+  color: var(--pub-on-accent);
 }
 
 .hero-title {
@@ -85,14 +85,14 @@ const brand = useBrandName()
   margin-top: 14px;
   font-size: 18px;
   font-weight: 500;
-  color: var(--pub-accent);
+  color: var(--pub-accent-text);
 }
 
 .hero-lead {
   max-width: 500px;
   margin-top: 12px;
   font-size: 16px;
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
 }
 
 .hero-cta {
@@ -122,7 +122,7 @@ const brand = useBrandName()
 }
 
 .art-mid {
-  background: var(--pub-surface-2);
+  background: var(--pub-surface-elevated);
   transform: translate(10px, -4px) rotate(5deg);
 }
 
@@ -133,7 +133,7 @@ const brand = useBrandName()
   border: 1px solid var(--pub-border);
   background: var(--pub-card);
   box-shadow: var(--pub-shadow);
-  color: var(--pub-accent);
+  color: var(--pub-accent-text);
   transform: translate(0, 10px);
 }
 

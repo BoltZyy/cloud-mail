@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
   padding: 1px 8px;
   border-radius: 6px;
   background: var(--pub-accent-soft);
-  color: var(--pub-accent);
+  color: var(--pub-accent-text);
   font-size: 12px;
 }
 
@@ -191,7 +191,7 @@ onBeforeUnmount(() => {
   padding: 0 12px;
   border: 1px solid var(--pub-border);
   border-radius: 14px;
-  background: var(--pub-surface);
+  background: var(--pub-surface-card);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -205,13 +205,13 @@ onBeforeUnmount(() => {
 }
 
 .qs-preset.is-selected {
-  border-color: var(--pub-accent);
+  border-color: var(--pub-accent-text);
   background: var(--pub-accent-soft);
-  color: var(--pub-accent);
+  color: var(--pub-accent-text);
 }
 
 .qs-preset:has(input:focus-visible) {
-  outline: 2px solid var(--pub-accent);
+  outline: 2px solid var(--pub-accent-text);
   outline-offset: 2px;
 }
 
@@ -238,7 +238,7 @@ onBeforeUnmount(() => {
 .qs-row-desc {
   font-size: 12px;
   line-height: 1.4;
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
 }
 
 /* native checkbox drawn as a switch */
@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
   margin: 0;
   border: 1px solid var(--pub-border);
   border-radius: 999px;
-  background: var(--pub-surface-2);
+  background: var(--pub-surface-elevated);
   -webkit-appearance: none;
   appearance: none;
   cursor: pointer;
@@ -265,14 +265,14 @@ onBeforeUnmount(() => {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--pub-surface);
+  background: var(--pub-surface-card);
   box-shadow: var(--pub-shadow);
   transition: transform 0.2s ease;
 }
 
 .qs-switch:checked {
-  background: var(--pub-btn);
-  border-color: var(--pub-btn);
+  background: var(--pub-accent);
+  border-color: var(--pub-accent);
 }
 
 .qs-switch:checked::before {
@@ -287,7 +287,7 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--pub-accent);
+  color: var(--pub-accent-text);
 }
 
 .qs-more:hover {

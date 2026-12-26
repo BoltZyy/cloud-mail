@@ -64,7 +64,7 @@
 }
 
 .note-input::placeholder {
-  color: var(--pub-muted);
+  color: var(--pub-subtle);
 }
 
 .note-foot {

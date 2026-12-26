@@ -1,0 +1,210 @@
+/* Frostfall palette for the public UI.
+   Tokens live on `.pub` AND on `html.pub-frost` (a class that layout/public toggles on <html> while it is mounted),
+   so teleported UI (Element Plus dialogs, popovers, messages) renders under <body>, outside `.pub`, and still resolves them.
+   Nothing here applies to the mail app: without `.pub` / `.pub-frost` none of these selectors match.
+   Names follow the Frostfall spec. Meaning to remember:
+     --pub-surface        the dark PANEL layer (darker than the page)      --pub-surface-card      cards
+     --pub-surface-elevated  popups, the floating dock                      --pub-accent            the filled primary button
+     --pub-accent-text    accent used as TEXT / icons / focus rings         --pub-on-accent         text on --pub-accent
+   Text safety: --pub-faint and --pub-brand are for decoration / fills / icons only, never for readable text. */
+
+/* ---------- light: "Frostfall Day" (snow white, slate ink) ---------- */
+.pub,
+html.pub-frost {
+  --pub-rail: #edf2f5;
+  --pub-floor: #f7fafc;
+  --pub-surface: #f2f6f8;
+  --pub-bg: #f2f6f8;
+  --pub-surface-card: #ffffff;
+  --pub-surface-elevated: #ffffff;
+  --pub-input: #e8eef2;
+  --pub-control: #e3eaef;
+  --pub-pressed: #d6dfe5;
+  --pub-code: #eaf0f4;
+
+  --pub-heading: #0b1114;
+  --pub-strong: #0f171c;
+  --pub-text: #2a363e;
+  --pub-subtle: #4c5a63;
+  --pub-dim: #566169;
+  --pub-faint: #98a5ad;
+  --pub-code-text: #2f6a8c;
+
+  --pub-frost: #d3e6ef;
+  --pub-accent: #2b4a5c;
+  --pub-accent-hover: #203a49;
+  --pub-on-accent: #ffffff;
+  --pub-accent-soft: rgba(75, 124, 153, 0.15);
+  --pub-accent-text: #3c6e8c;
+  --pub-brand: #4b7c99;
+  --pub-link: #2a658e;
+  --pub-selection: rgba(75, 124, 153, 0.10);
+
+  --pub-divider: rgba(15, 23, 28, 0.08);
+  --pub-border: rgba(15, 23, 28, 0.13);
+  --pub-border-card: rgba(43, 74, 92, 0.15);
+  --pub-border-strong: rgba(15, 23, 28, 0.25);
+  --pub-border-input: rgba(15, 23, 28, 0.47);
+  --pub-scrim: rgba(15, 23, 28, 0.35);
+
+  --pub-positive: #186d4d;
+  --pub-warning: #785b15;
+  --pub-danger: #a93946;
+  --pub-danger-fill: #b8434f;
+  --pub-on-status: #ffffff;
+  --pub-online: #4d9b7d;
+  --pub-hue-red: #c4505c;
+  --pub-hue-orange: #be8057;
+  --pub-hue-yellow: #a5894c;
+  --pub-hue-green: #4a9b82;
+  --pub-hue-teal: #4798a3;
+  --pub-hue-blue: #5494c7;
+  --pub-hue-blurple: #4b7c99;
+  --pub-hue-purple: #8a86c9;
+  --pub-hue-pink: #be76a3;
+
+  --pub-spoiler: #b8c8d2;
+  --pub-on-spoiler: #0b1114;
+
+  /* derived: depth is a dark-theme idea, so light stays flat */
+  --pub-glow: rgba(75, 124, 153, 0.10);
+  --pub-page-grad: none;
+  --pub-card: var(--pub-surface-card);
+  --pub-shadow: 0 1px 2px rgba(15, 23, 28, 0.05), 0 6px 18px rgba(15, 23, 28, 0.07);
+  --pub-note-bg: #fbfdfe;
+  --pub-note-border: var(--pub-border-card);
+}
+
+/* ---------- dark: "Frostfall Night" (near-black with frost-glass accents) ---------- */
+.dark .pub,
+html.dark.pub-frost {
+  --pub-rail: #050607;
+  --pub-floor: #07090a;
+  --pub-surface: #08090b;
+  --pub-bg: #090c0e;
+  --pub-input: #0c0f12;
+  --pub-code: #0d1114;
+  --pub-surface-card: #0f1316;
+  --pub-surface-elevated: #121619;
+  --pub-control: #151a1e;
+  --pub-pressed: #1c2228;
+
+  --pub-heading: #ffffff;
+  --pub-strong: #eef4f7;
+  --pub-text: #d3dce1;
+  --pub-subtle: #a3afb6;
+  --pub-dim: #7e8a92;
+  --pub-faint: #5b666e;
+  --pub-code-text: #bfe6f5;
+
+  --pub-frost: #bfe6f5;
+  --pub-accent: #e9f6fb;
+  --pub-accent-hover: #c9dfe8;
+  --pub-on-accent: #06090b;
+  --pub-accent-soft: rgba(191, 230, 245, 0.15);
+  --pub-accent-text: #bfe6f5;
+  --pub-brand: #4b7c99;
+  --pub-link: #9fd6ec;
+  --pub-selection: rgba(191, 230, 245, 0.10);
+
+  --pub-divider: rgba(216, 238, 247, 0.07);
+  --pub-border: rgba(216, 238, 247, 0.13);
+  --pub-border-card: rgba(216, 238, 247, 0.17);
+  --pub-border-strong: rgba(216, 238, 247, 0.25);
+  --pub-border-input: rgba(216, 238, 247, 0.37);
+  --pub-scrim: rgba(2, 3, 4, 0.80);
+
+  --pub-positive: #7fd1b3;
+  --pub-warning: #e8cf8f;
+  --pub-danger: #f0a0a8;
+  --pub-danger-fill: #b8434f;
+  --pub-on-status: #06090b;
+  --pub-online: #5fbf9a;
+  --pub-hue-red: #c4505c;
+  --pub-hue-orange: #cc8a5e;
+  --pub-hue-yellow: #d4b061;
+  --pub-hue-green: #4fa58a;
+  --pub-hue-teal: #4fa9b5;
+  --pub-hue-blue: #5a9fd6;
+  --pub-hue-blurple: #4b7c99;
+  --pub-hue-purple: #8a86c9;
+  --pub-hue-pink: #c47aa8;
+
+  --pub-spoiler: #d6e2e8;
+  --pub-on-spoiler: #06090b;
+
+  /* a little depth, static: the page fades from a slightly lifted layer into the page colour with one soft frost glow
+     at the top; cards get a faint top light that ends exactly on the card colour. No animation. */
+  --pub-glow: rgba(191, 230, 245, 0.06);
+  --pub-page-grad: linear-gradient(180deg, #0c1013 0px, #090c0e 640px);
+  --pub-card: linear-gradient(180deg, #131a1e 0%, #0f1316 60%);
+  --pub-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(0, 0, 0, 0.45);
+  --pub-note-bg: var(--pub-input);
+  --pub-note-border: var(--pub-border);
+}
+
+/* ---------- Element Plus bridge ----------
+   Only while the public layout is mounted (html.pub-frost). Values are the tokens above, so there is one source of truth.
+   Element Plus declares its dark variables on `.dark`; `html.pub-frost` / `html.dark.pub-frost` is more specific. */
+html.pub-frost {
+  --el-bg-color: var(--pub-surface-card);
+  --el-bg-color-page: var(--pub-bg);
+  --el-bg-color-overlay: var(--pub-surface-elevated);
+
+  --el-text-color-primary: var(--pub-strong);
+  --el-text-color-regular: var(--pub-text);
+  --el-text-color-secondary: var(--pub-subtle);
+  --el-text-color-placeholder: var(--pub-dim);
+  --el-text-color-disabled: var(--pub-faint);
+
+  --el-border-color: var(--pub-border-input);
+  --el-border-color-light: var(--pub-border-strong);
+  --el-border-color-lighter: var(--pub-border-card);
+  --el-border-color-extra-light: var(--pub-divider);
+  --el-border-color-dark: var(--pub-border-input);
+  --el-border-color-darker: var(--pub-subtle);
+
+  --el-fill-color: var(--pub-control);
+  --el-fill-color-light: var(--pub-input);
+  --el-fill-color-lighter: var(--pub-surface-card);
+  --el-fill-color-extra-light: var(--pub-bg);
+  --el-fill-color-dark: var(--pub-pressed);
+  --el-fill-color-darker: var(--pub-pressed);
+  --el-fill-color-blank: transparent;
+
+  --el-mask-color: var(--pub-scrim);
+  --el-mask-color-extra-light: var(--pub-scrim);
+  --el-disabled-bg-color: var(--pub-input);
+  --el-disabled-text-color: var(--pub-faint);
+  --el-disabled-border-color: var(--pub-border);
+
+  --el-color-primary: var(--pub-accent);
+  --el-color-primary-light-3: var(--pub-accent-hover);
+  --el-color-primary-light-5: var(--pub-subtle);
+  --el-color-primary-light-7: var(--pub-border-strong);
+  --el-color-primary-light-8: var(--pub-accent-soft);
+  --el-color-primary-light-9: var(--pub-accent-soft);
+  --el-color-primary-dark-2: var(--pub-accent-hover);
+
+  --el-color-success: var(--pub-positive);
+  --el-color-warning: var(--pub-warning);
+  --el-color-danger: var(--pub-danger);
+  --el-color-error: var(--pub-danger);
+  --el-color-info: var(--pub-subtle);
+}
+
+/* Filled Element Plus buttons: the primary fill is the bright accent, so the label must be the dark "on" colour,
+   not the default white (the same goes for the status fills). */
+html.pub-frost .el-button--primary {
+  --el-button-text-color: var(--pub-on-accent);
+  --el-button-hover-text-color: var(--pub-on-accent);
+  --el-button-active-text-color: var(--pub-on-accent);
+}
+
+html.pub-frost .el-button--success,
+html.pub-frost .el-button--warning,
+html.pub-frost .el-button--danger {
+  --el-button-text-color: var(--pub-on-status);
+  --el-button-hover-text-color: var(--pub-on-status);
+  --el-button-active-text-color: var(--pub-on-status);
+}
