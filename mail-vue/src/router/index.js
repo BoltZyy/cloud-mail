@@ -26,6 +26,16 @@ const routes = [
                     name: 'home',
                     public: true
                 }
+            },
+            {
+                path: '/announcements',
+                name: 'announcements',
+                component: () => import('@/views/announcements/index.vue'),
+                meta: {
+                    title: 'announcements',
+                    name: 'announcements',
+                    public: true
+                }
             }
         ]
     },

@@ -1,6 +1,6 @@
 <template>
   <div ref="rootEl" class="tabs" :class="[`tabs--${variant}`, {'is-measured': measured, 'is-ready': ready}]">
-    <span class="tabs-indicator" :style="{transform: `translateX(${x}px)`, width: `${w}px`}" aria-hidden="true"/>
+    <span v-show="hasActive" class="tabs-indicator" :style="{transform: `translateX(${x}px)`, width: `${w}px`}" aria-hidden="true"/>
     <ul class="tabs-list">
       <li v-for="item in items" :key="item.id">
         <a :ref="el => setTab(item.id, el)" class="tab" :class="{'is-active': item.id === modelValue}"
@@ -19,14 +19,17 @@
 </template>
 
 <script setup>
-import {nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 
 const props = defineProps({
   items: {type: Array, required: true},
-  modelValue: {type: String, required: true},
+  modelValue: {type: String, default: ''},
   variant: {type: String, default: 'top'},
 })
 const emit = defineEmits(['select'])
+
+// On a page that is not the homepage nothing is active: the indicator is hidden instead of sitting under a stale tab.
+const hasActive = computed(() => props.items.some(item => item.id === props.modelValue))
 
 const rootEl = ref(null)
 const tabEls = {}

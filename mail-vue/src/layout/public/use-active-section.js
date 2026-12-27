@@ -109,5 +109,11 @@ export function useActiveSection(sectionIds, fallback = 'home') {
         tracker.destroy()
     })
 
-    return {active, select: id => tracker.select(id)}
+    // the homepage sections were just (re)mounted after a route change: measure again and recompute
+    function refresh() {
+        cache.invalidate()
+        tracker.compute()
+    }
+
+    return {active, select: id => tracker.select(id), refresh}
 }
