@@ -242,7 +242,7 @@ async function copyEmail(email) {
 }
 
 function changeLang(lang) {
-  setExtend(lang === 'en' ? 'en' : 'zh-cn')
+  setExtend(lang === 'id' ? 'id' : 'en')
   settingStore.lang = lang
 }
 

@@ -88,7 +88,7 @@ import * as C from '@/views/home/community/community-logic.js'
 
 const {t, locale} = useI18n()
 const {published, isNewItem} = useAnnouncements()
-const lang = computed(() => (locale.value === 'zh' ? 'zh' : 'en'))
+const lang = computed(() => (locale.value === 'id' ? 'id' : 'en'))
 const latest = computed(() => published.value.slice(0, 3))
 
 const status = C.normalizeStatus(community.status)

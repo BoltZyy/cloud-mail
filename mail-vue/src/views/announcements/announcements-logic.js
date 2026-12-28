@@ -22,24 +22,24 @@ export const startOfDay = (now) => Math.floor(now / DAY_MS) * DAY_MS
 
 const isFilled = (v) => typeof v === 'string' && v.trim() !== ''
 
-// a text is either a plain string or { en, zh } with at least one non-empty language
+// a text is either a plain string or { en, id } with at least one non-empty language
 export function isLocalized(value) {
     if (isFilled(value)) return true
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false
     const keys = Object.keys(value)
-    return keys.length > 0 && keys.every((k) => (k === 'en' || k === 'zh') && typeof value[k] === 'string') && keys.some((k) => isFilled(value[k]))
+    return keys.length > 0 && keys.every((k) => (k === 'en' || k === 'id') && typeof value[k] === 'string') && keys.some((k) => isFilled(value[k]))
 }
 
 // the text for a language; falls back to English, then to whatever exists
 export function pickText(value, lang) {
     if (typeof value === 'string') return value
     if (value && typeof value === 'object') {
-        for (const k of [lang === 'zh' ? 'zh' : 'en', 'en', 'zh']) if (isFilled(value[k])) return value[k]
+        for (const k of [lang === 'id' ? 'id' : 'en', 'en', 'id']) if (isFilled(value[k])) return value[k]
     }
     return ''
 }
 
-const allTexts = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? [value.en, value.zh].filter(isFilled) : [])
+const allTexts = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? [value.en, value.id].filter(isFilled) : [])
 
 // Validates the editable data file. Invalid entries are dropped (and reported), so one typo never breaks the page.
 export function normalizeAnnouncements(list) {
@@ -55,7 +55,7 @@ export function normalizeAnnouncements(list) {
         if (dateMs === null) return bad('date must be a real YYYY-MM-DD date')
         if (!CATEGORIES.includes(raw.category)) return bad(`category must be one of ${CATEGORIES.join(', ')}`)
         for (const field of ['title', 'summary', 'content']) {
-            if (!isLocalized(raw[field])) return bad(`${field} must be a non-empty string or { en, zh }`)
+            if (!isLocalized(raw[field])) return bad(`${field} must be a non-empty string or { en, id }`)
         }
         if (raw.pinned !== undefined && typeof raw.pinned !== 'boolean') return bad('pinned must be true or false')
         seen.add(raw.id)
@@ -125,7 +125,7 @@ export function formatDay(dateStr, lang) {
     const ms = parseDay(dateStr)
     if (ms === null) return String(dateStr || '')
     try {
-        return new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(ms))
+        return new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(ms))
     } catch (e) {
         return dateStr
     }

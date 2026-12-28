@@ -12,8 +12,13 @@ import perm from "@/perm/perm.js";
 import { initAppearance } from '@/store/appearance.js';
 const pinia = createPinia().use(piniaPersistedState)
 import i18n from "@/i18n/index.js";
+import { useSettingStore } from '@/store/setting.js';
+import { resolveLang } from '@/utils/lang.js';
 const app = createApp(App).use(pinia)
 initAppearance()
+// before init(): a first visit follows the browser, and a saved 'zh' falls back to English
+const settingStore = useSettingStore()
+settingStore.lang = resolveLang(settingStore.lang, navigator.language)
 await init()
 app.use(router).use(i18n).directive('perm',perm)
 app.config.devtools = true;

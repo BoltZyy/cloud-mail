@@ -206,9 +206,9 @@ function formatUserCreateTime(regKey) {
   } else {
 
     if (expireYear === currentYear) {
-      return createTime.format('M月D日 HH:mm');
+      return createTime.format('D MMM, HH:mm');
     } else {
-      return createTime.format('YYYY年M月D日 HH:mm');
+      return createTime.format('D MMM YYYY HH:mm');
     }
 
   }
@@ -233,8 +233,8 @@ function formatExpireTime(expireTime) {
   } else {
 
     return expireYear === currentYear
-        ? expireDate.format('M月D日')
-        : expireDate.format('YYYY年M月D日');
+        ? expireDate.format('D MMM')
+        : expireDate.format('D MMM YYYY');
 
   }
 }

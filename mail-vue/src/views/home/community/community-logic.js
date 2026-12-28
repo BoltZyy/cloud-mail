@@ -46,7 +46,7 @@ export function isSafeHref(href) {
 
 const localized = (v) => {
     if (typeof v === 'string') return v.trim() !== ''
-    return !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every((k) => ['en', 'zh'].includes(k)) && Object.values(v).some((x) => typeof x === 'string' && x.trim() !== '')
+    return !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every((k) => ['en', 'id'].includes(k)) && Object.values(v).some((x) => typeof x === 'string' && x.trim() !== '')
 }
 
 // the editable channel list: invalid entries are skipped and reported, never shown
@@ -57,8 +57,8 @@ export function normalizeChannels(list) {
         const where = `#${i}`
         if (!c || typeof c !== 'object') return errors.push(`${where}: not an object`)
         if (typeof c.id !== 'string' || !ID_PATTERN.test(c.id) || seen.has(c.id)) return errors.push(`${where}: id must be a unique slug`)
-        if (!localized(c.label)) return errors.push(`${where}: label must be a string or {en, zh}`)
-        if (c.description !== undefined && !localized(c.description)) return errors.push(`${where}: description must be a string or {en, zh}`)
+        if (!localized(c.label)) return errors.push(`${where}: label must be a string or {en, id}`)
+        if (c.description !== undefined && !localized(c.description)) return errors.push(`${where}: description must be a string or {en, id}`)
         if (!isSafeHref(c.href)) return errors.push(`${where}: href must be https:// or mailto:`)
         seen.add(c.id)
         items.push({id: c.id, label: c.label, description: c.description ?? null, href: c.href.trim()})

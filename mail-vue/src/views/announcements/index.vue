@@ -76,7 +76,7 @@ const {t, locale} = useI18n()
 const route = useRoute()
 const {published, newTotal, isNewItem, markRead, markAllRead} = useAnnouncements()
 
-const lang = computed(() => (locale.value === 'zh' ? 'zh' : 'en'))
+const lang = computed(() => (locale.value === 'id' ? 'id' : 'en'))
 const pick = (value) => pickText(value, lang.value)
 
 // Only the category is remembered (a search text is not worth restoring).

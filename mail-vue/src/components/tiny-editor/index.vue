@@ -58,13 +58,8 @@ watch(() => [uiStore.dark, settingStore.lang], () => {
   initEditor();
 });
 
-const language = computed(() => {
-  if (locale.value === 'zh') {
-    return 'zh_CN'
-  }
-
-  return 'en'
-})
+// TinyMCE ships no Indonesian pack here, so the editor toolbar stays in English
+const language = computed(() => 'en')
 
 function clearEditor() {
   if (editor.value) {

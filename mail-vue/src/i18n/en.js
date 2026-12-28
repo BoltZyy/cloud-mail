@@ -593,6 +593,26 @@ const en = {
     communityErrName: 'Keep the name under 24 characters.',
     communityAnon: 'Someone',
     communityGuestbookEmpty: 'No entries yet. Be the first to sign.',
+    // 7e Playground tools
+    playMeterTitle: 'Fun meters',
+    playMeterHint: 'Random numbers, just for laughs.',
+    playMeter_rizz: 'Rizz Rate',
+    playMeter_gay: 'Gay Rate',
+    playMeter_iq: 'IQ Rate',
+    playReroll: 'Reroll',
+    playWentUp: '(up)',
+    playWentDown: '(down)',
+    playDuoTitle: 'Duo Meter',
+    playDuoFirst: 'First name or handle',
+    playDuoSecond: 'Second name or handle',
+    playDuoCheck: 'Check the duo',
+    playDuoEmpty: 'Fill in both names first.',
+    playDuoScore: 'Duo score: {score}%',
+    playOveliaTitle: 'Ask the Ovelia',
+    playOveliaLead: 'A small book of ready-made replies.',
+    playOveliaInput: 'Ask something…',
+    playOveliaAsk: 'Ask',
+    playOveliaEmpty: 'Type a question first.',
 }
 
 export default en
