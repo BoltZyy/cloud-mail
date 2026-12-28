@@ -613,6 +613,10 @@ const en = {
     playOveliaInput: 'Ask something…',
     playOveliaAsk: 'Ask',
     playOveliaEmpty: 'Type a question first.',
+    // 7f
+    bindTitle: 'Register an email',
+    bindBtn: 'Bind',
+    bindRequiredMsg: 'Please register and bind an email first',
 }
 
 export default en

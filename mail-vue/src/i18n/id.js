@@ -232,6 +232,10 @@ const id = {
     playOveliaInput: 'Tanyakan sesuatu…',
     playOveliaAsk: 'Tanya',
     playOveliaEmpty: 'Tulis pertanyaan dulu.',
+    // 7f (ditambahkan otomatis; silakan tinjau)
+    bindTitle: 'Daftarkan email',
+    bindBtn: 'Hubungkan',
+    bindRequiredMsg: 'Silakan daftar dan hubungkan email terlebih dahulu',
 }
 
 export default id
