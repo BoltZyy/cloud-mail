@@ -25,9 +25,39 @@ const dbInit = {
 		await this.v3_5DB(c);
 		await this.v3_6DB(c);
 		await this.v3_7DB(c);
+		await this.v3_8DB(c);
 		await userService.initAdmin(c);
 		await settingService.refresh(c);
 		return c.text('success');
+	},
+
+	// Confession wall (anonymous, 30-day retention). No user, IP or email columns on purpose.
+	// The moderation perm is added to the perm table only. No role_perm row: env.admin already gets every perm,
+	// and role 1 (the default user role) must never receive it.
+	async v3_8DB(c) {
+		await c.env.db.batch([
+			c.env.db.prepare(`CREATE TABLE IF NOT EXISTS confession (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 500),
+				tag TEXT NOT NULL CHECK (tag IN ('feeling','wish','confession','thought')),
+				status TEXT NOT NULL DEFAULT 'visible' CHECK (status IN ('visible','hidden')),
+				report_count INTEGER NOT NULL DEFAULT 0,
+				created_at INTEGER NOT NULL,
+				expires_at INTEGER NOT NULL
+			)`),
+			c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_confession_list ON confession(status, id DESC)`),
+			c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_confession_expires ON confession(expires_at)`),
+			c.env.db.prepare(`CREATE TABLE IF NOT EXISTS confession_report (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				confession_id INTEGER NOT NULL,
+				reason TEXT NOT NULL CHECK (reason IN ('abuse','spam','personal','other')),
+				created_at INTEGER NOT NULL
+			)`),
+			c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_confession_report_cid ON confession_report(confession_id)`),
+			c.env.db.prepare(`INSERT INTO perm (name, perm_key, pid, type, sort)
+				SELECT 'Confession moderation', 'confession:moderate', 0, 2, 3
+				WHERE NOT EXISTS (SELECT 1 FROM perm WHERE perm_key = 'confession:moderate')`),
+		]);
 	},
 
 	// Session table (Phase 1, additive: nothing reads it yet). Safe to run again.

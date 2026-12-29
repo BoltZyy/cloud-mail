@@ -112,7 +112,19 @@ const en = {
 		"设置查看": "View Settings",
 		"设置修改": "Change Settings",
 		"发件重置": "Reset Send Count"
-	}
+	},
+	// confession wall (backend)
+	confessionEmpty: 'Please write something first.',
+	confessionLong: 'Up to 500 characters.',
+	confessionLinks: 'Too many links.',
+	confessionTag: 'Choose a valid tag.',
+	confessionReport: 'The report is incomplete.',
+	confessionReason: 'Choose a valid reason.',
+	confessionNotFound: 'This note no longer exists.',
+	confessionRateLimited: 'Daily limit reached. Try again tomorrow.',
+	confessionDuplicate: 'This was already posted today.',
+	confessionNoClient: 'The request origin could not be verified.',
+	confessionDisabled: 'Anonymous posts are not available right now.',
 };
 
 export default en;

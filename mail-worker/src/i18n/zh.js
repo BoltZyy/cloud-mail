@@ -112,7 +112,19 @@ const zh = {
 		"设置查看": "设置查看",
 		"设置修改": "设置修改",
 		'发件重置': '发件重置'
-	}
+	},
+	// 匿名留言墙（后端）
+	confessionEmpty: '请先写点什么。',
+	confessionLong: '最多 500 个字符。',
+	confessionLinks: '链接太多了。',
+	confessionTag: '请选择一个有效的标签。',
+	confessionReport: '举报信息不完整。',
+	confessionReason: '请选择一个有效的举报原因。',
+	confessionNotFound: '这条内容已不存在。',
+	confessionRateLimited: '今天的次数已用完，请明天再试。',
+	confessionDuplicate: '这条内容今天已经提交过了。',
+	confessionNoClient: '无法识别请求来源。',
+	confessionDisabled: '匿名留言暂未开放。',
 }
 
 export default zh

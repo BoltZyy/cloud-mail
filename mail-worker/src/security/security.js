@@ -21,6 +21,13 @@ const exclude = [
 	'/oauth'
 ];
 
+// Exact paths only, checked before anything else. Never add these to exclude (no auth there).
+const publicExact = [
+	'/confession/list',
+	'/confession/add',
+	'/confession/report',
+];
+
 const requirePerms = [
 	'/email/send',
 	'/email/delete',
@@ -58,7 +65,8 @@ const requirePerms = [
 	'/regKey/list',
 	'/regKey/delete',
 	'/regKey/clearNotUse',
-	'/regKey/history'
+	'/regKey/history',
+	'/confession/admin'
 ];
 
 const premKey = {
@@ -87,11 +95,16 @@ const premKey = {
 	'reg-key:add': ['/regKey/add'],
 	'reg-key:query': ['/regKey/list','/regKey/history'],
 	'reg-key:delete': ['/regKey/delete','/regKey/clearNotUse'],
+	'confession:moderate': ['/confession/admin'],
 };
 
 app.use('*', async (c, next) => {
 
 	const path = c.req.path;
+
+	if (publicExact.includes(path)) {
+		return await next();
+	}
 
 	const index = exclude.findIndex(item => {
 		return path.startsWith(item);
