@@ -42,3 +42,5 @@ export async function rejectDuplicate(c, body, nowSec) {
 	if (await c.env.kv.get(key)) throw new BizError(t('confessionDuplicate'), 409);
 	await c.env.kv.put(key, '1', {expirationTtl: DAY_TTL});
 }
+
+export default { consume, rejectDuplicate };
